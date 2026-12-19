@@ -5,6 +5,12 @@ description: Compare the current branch with main and update schema.md to match 
 
 # Update schema.md
 
+## How to run
+
+Do not do the work yourself. Start one subagent with the Agent tool (`subagent_type: "general-purpose"`). It starts with no context, so give it the repo path and tell it to read this file and follow "Task" below. When it finishes, tell the user what it changed. If you are that subagent, skip this section and do the task; do not start another agent.
+
+## Task
+
 1. Find what changed since the branch left `main`, including uncommitted and untracked files:
    - `git diff $(git merge-base main HEAD)`
    - `git status --short --untracked-files=all`

@@ -7,6 +7,12 @@ description: Rewrite the code this branch changed so it is easy to review (short
 
 The user reviews this code. If it is hard to read, they cannot review it. Readability comes first, and behaviour stays exactly the same.
 
+## How to run
+
+Do not do the work yourself. Start one subagent with the Agent tool (`subagent_type: "general-purpose"`). It starts with no context, so give it the repo path and tell it to read this file and follow everything below this section. When it finishes, tell the user what it changed, skipped and noticed. If you are that subagent, skip this section and do the work; do not start another agent.
+
+Change files with the Edit and Write tools, not with shell commands.
+
 ## Scope
 
 - `git diff $(git merge-base main HEAD)`
