@@ -1,0 +1,47 @@
+import { type Kysely, sql } from "kysely";
+
+export async function up(db: Kysely<any>): Promise<void> {
+    await db.schema
+        .createTable("users")
+        .addColumn("id", "uuid", (col) => col.primaryKey().defaultTo(sql`gen_random_uuid()`))
+        .addColumn("email", "text", (col) => col.notNull())
+        .addColumn("name", "text")
+        .addColumn("avatar_url", "text")
+        .addColumn("created_at", "timestamptz", (col) => col.notNull().defaultTo(sql`now()`))
+        .execute();
+
+    // one account per email, ignoring case
+    await db.schema
+        .createIndex("users_email_lower_idx")
+        .unique()
+        .on("users")
+        .expression(sql`lower(email)`)
+        .execute();
+
+    await db.schema
+        .createTable("auth_accounts")
+        .addColumn("provider", "text", (col) => col.notNull())
+        .addColumn("provider_account_id", "text", (col) => col.notNull())
+        .addColumn("user_id", "uuid", (col) => col.notNull().references("users.id").onDelete("cascade"))
+        .addColumn("created_at", "timestamptz", (col) => col.notNull().defaultTo(sql`now()`))
+        .addPrimaryKeyConstraint("auth_accounts_pkey", ["provider", "provider_account_id"])
+        .execute();
+
+    await db.schema.createIndex("auth_accounts_user_id_idx").on("auth_accounts").column("user_id").execute();
+
+    await db.schema
+        .createTable("sessions")
+        .addColumn("token_hash", "text", (col) => col.primaryKey())
+        .addColumn("user_id", "uuid", (col) => col.notNull().references("users.id").onDelete("cascade"))
+        .addColumn("expires_at", "timestamptz", (col) => col.notNull())
+        .addColumn("created_at", "timestamptz", (col) => col.notNull().defaultTo(sql`now()`))
+        .execute();
+
+    await db.schema.createIndex("sessions_user_id_idx").on("sessions").column("user_id").execute();
+}
+
+export async function down(db: Kysely<any>): Promise<void> {
+    await db.schema.dropTable("sessions").execute();
+    await db.schema.dropTable("auth_accounts").execute();
+    await db.schema.dropTable("users").execute();
+}

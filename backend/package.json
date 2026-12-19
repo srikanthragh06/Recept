@@ -4,6 +4,7 @@
     "type": "module",
     "scripts": {
         "dev": "nodemon",
+        "migrate": "node src/migrate.ts",
         "build": "tsc",
         "start": "node dist/index.js"
     },
