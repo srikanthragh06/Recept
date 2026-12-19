@@ -24,7 +24,8 @@ Rewrite only code that the branch added or changed, including uncommitted and un
 
 1. **Do not change behaviour.** Same results, errors, status codes, logs, order of side effects, transactions and public names (routes, database columns, request and response fields, environment variables). If a rewrite might change behaviour, leave that code and mention it.
 2. **Comments explain the flow.** Put a short comment before each step, so the comments read in order as the story of the code. One line each. No paragraphs. Do not restate what a line plainly says.
-3. **Variable names make the flow obvious.** A reader should know what a value is without tracing where it came from. Not `id`, `data`, `existing`, `result`; instead `linkedUserId`, `userWithSameEmail`. Rename every use.
+3. **Variable and function names make the flow obvious.** A reader should know what a value is, or what a function does, without tracing it. Not `id`, `data`, `existing`, `result`; instead `linkedUserId`, `userWithSameEmail`. Functions and hooks are named after what they actually fetch or do: `useAuthMe` (calls `/auth/me`), not `useUser`. Rename every use, and the file if it is named after the function.
+   Entry files such as `index.ts` must be clean and easy to navigate: group the imports, split the file into labelled sections, and say where things are written (for example `// /auth/* is written in auth/routes.ts`), so a reader can find the routes.
 4. **Prefer `{}`.** Every `if`, `else` and loop body gets braces. No one-line bodies.
 5. **Follow the existing code.** Match its naming, comment style, formatting and structure. Read the neighbouring files first.
 6. **Plain code.** Prefer a plain `if` over a clever chain. Do not move code to new files or new functions unless the user asks.
