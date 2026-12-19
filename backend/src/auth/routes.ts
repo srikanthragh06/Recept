@@ -6,12 +6,8 @@ import { db } from "../db.ts";
 import { env } from "../env.ts";
 import { validateJson } from "../validate.ts";
 import { fetchGoogleProfile } from "./google.ts";
-import {
-    createSession,
-    deleteSession,
-    findSessionUser,
-    SESSION_SECONDS,
-} from "./session.ts";
+import { requireAuth } from "./middleware.ts";
+import { createSession, deleteSession, SESSION_SECONDS } from "./session.ts";
 
 const cookieOptions = {
     path: "/",
@@ -85,11 +81,8 @@ authRouter.post(
     },
 );
 
-authRouter.get("/me", async (c) => {
-    const token = getCookie(c, "session");
-    const user = token ? await findSessionUser(token) : undefined;
-    if (!user) return c.json({ message: "Not logged in" }, 401);
-    return c.json<User>(user);
+authRouter.get("/me", requireAuth, (c) => {
+    return c.json<User>(c.get("user"));
 });
 
 authRouter.post("/logout", async (c) => {
