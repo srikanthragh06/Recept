@@ -1,0 +1,9 @@
+{
+    "name": "recept",
+    "private": true,
+    "packageManager": "pnpm@12.30.1",
+    "scripts": {
+        "dev": "pnpm --filter @recept/shared build && pnpm -r --parallel dev",
+        "build": "pnpm -r build"
+    }
+}
