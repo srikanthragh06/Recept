@@ -1,4 +1,10 @@
+import { startGoogleLogin } from "./google";
+
 export default function LoginPage() {
-    // the Google button goes here
-    return <h1>Log in</h1>;
+    return (
+        <>
+            <h1>Log in</h1>
+            <button onClick={startGoogleLogin}>Continue with Google</button>
+        </>
+    );
 }

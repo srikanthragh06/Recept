@@ -45,6 +45,8 @@ services:
             context: .
             dockerfile: frontend/Dockerfile.dev
         init: true
+        env_file:
+            - frontend/.env.dev
         ports:
             - "127.0.0.1:5173:5173"
         volumes:
