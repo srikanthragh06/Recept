@@ -1,5 +1,6 @@
 import type { GoogleCallbackInput } from "@recept/shared";
 
+// bytes as text that is safe to put in a URL
 function toBase64Url(bytes: Uint8Array) {
     return btoa(String.fromCharCode(...bytes))
         .replaceAll("+", "-")
@@ -7,6 +8,7 @@ function toBase64Url(bytes: Uint8Array) {
         .replaceAll("=", "");
 }
 
+// 32 secure random bytes as text
 function randomString() {
     return toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
 }
@@ -23,7 +25,8 @@ export async function startGoogleLogin() {
     const verifierBytes = new TextEncoder().encode(verifier);
     const verifierHash = await crypto.subtle.digest("SHA-256", verifierBytes);
 
-    const params = new URLSearchParams({
+    // what we ask Google for
+    const googleParams = new URLSearchParams({
         client_id: import.meta.env.VITE_GOOGLE_CLIENT_ID,
         redirect_uri: `${window.location.origin}/auth/google/callback`,
         response_type: "code",
@@ -32,11 +35,14 @@ export async function startGoogleLogin() {
         code_challenge: toBase64Url(new Uint8Array(verifierHash)),
         code_challenge_method: "S256",
     });
-    window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${params}`);
+
+    // leave the app and open Google's sign-in page
+    window.location.assign(`https://accounts.google.com/o/oauth2/v2/auth?${googleParams}`);
 }
 
 // step 2: give Google's code to the backend, which logs the user in
 export async function finishGoogleLogin(code: string | null, state: string | null) {
+    // what step 1 saved
     const savedState = sessionStorage.getItem("oauth_state");
     const verifier = sessionStorage.getItem("oauth_verifier");
 
@@ -45,14 +51,15 @@ export async function finishGoogleLogin(code: string | null, state: string | nul
         throw new Error("This login was not started here, or was cancelled");
     }
 
-    const body: GoogleCallbackInput = { code, verifier };
-    const res = await fetch("/api/auth/google/callback", {
+    // the backend sets the session cookie on success
+    const callbackRequest: GoogleCallbackInput = { code, verifier };
+    const response = await fetch("/api/auth/google/callback", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body),
+        body: JSON.stringify(callbackRequest),
     });
-    if (!res.ok) {
-        throw new Error(`Google login failed: ${res.status}`);
+    if (!response.ok) {
+        throw new Error(`Google login failed: ${response.status}`);
     }
     return true;
 }

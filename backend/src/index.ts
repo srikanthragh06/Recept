@@ -1,14 +1,19 @@
-// first, so a missing variable stops the server before anything else loads
+// env comes first, so a missing variable stops the server before anything else loads
 import "./env.ts";
+
 import { serve } from "@hono/node-server";
+import type { HealthResponse } from "@recept/shared";
 import { Hono } from "hono";
 import { HTTPException } from "hono/http-exception";
-import type { HealthResponse } from "@recept/shared";
+
 import { authRouter } from "./auth/routes.ts";
 import { checkDatabaseConnection } from "./db/index.ts";
 
 const app = new Hono();
 
+// ---------- error handling ----------
+
+// every error a route throws ends up here
 app.onError((error, c) => {
     // expected errors, such as malformed JSON, keep their own status
     if (error instanceof HTTPException) {
@@ -18,12 +23,19 @@ app.onError((error, c) => {
     return c.json({ message: "Internal server error" }, 500);
 });
 
+// ---------- routes ----------
+
+// GET /health
 app.get("/health", (c) => {
     return c.json<HealthResponse>({ status: "ok" });
 });
 
+// /auth/* is written in auth/routes.ts
 app.route("/auth", authRouter);
 
+// ---------- startup ----------
+
+// don't accept requests until the database answers
 await checkDatabaseConnection();
 
 serve({ fetch: app.fetch, port: 3000 }, (info) => {

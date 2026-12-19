@@ -1,9 +1,9 @@
 import { z } from "zod";
 import { env } from "../env.ts";
 
-const tokenSchema = z.object({ id_token: z.string() });
+const tokenResponseSchema = z.object({ id_token: z.string() });
 
-const profileSchema = z.object({
+const googleProfileSchema = z.object({
     sub: z.string(),
     email: z.string(),
     email_verified: z.boolean(),
@@ -13,6 +13,7 @@ const profileSchema = z.object({
 
 // returns null when Google rejects the code
 export async function fetchGoogleProfile(code: string, verifier: string) {
+    // trade the one-time code for a token
     const tokenResponse = await fetch("https://oauth2.googleapis.com/token", {
         method: "POST",
         body: new URLSearchParams({
@@ -25,20 +26,24 @@ export async function fetchGoogleProfile(code: string, verifier: string) {
         }),
     });
     if (!tokenResponse.ok) {
-        const details = await tokenResponse.text();
+        const errorDetails = await tokenResponse.text();
         // 400 means Google rejected this code
         if (tokenResponse.status === 400) {
-            console.error("Google rejected the code:", details);
+            console.error("Google rejected the code:", errorDetails);
             return null;
         }
+        // anything else is our problem or Google's
         throw new Error(
-            `Google token exchange failed: ${tokenResponse.status} ${details}`,
+            `Google token exchange failed: ${tokenResponse.status} ${errorDetails}`,
         );
     }
-    const { id_token } = tokenSchema.parse(await tokenResponse.json());
+    const { id_token: idToken } = tokenResponseSchema.parse(
+        await tokenResponse.json(),
+    );
 
+    // the user's details are the middle part of the token
     // no signature check needed: the token came straight from Google over HTTPS
-    const payload = id_token.split(".")[1];
-    const profileJson = Buffer.from(payload, "base64url").toString();
-    return profileSchema.parse(JSON.parse(profileJson));
+    const encodedProfile = idToken.split(".")[1];
+    const profileJson = Buffer.from(encodedProfile, "base64url").toString();
+    return googleProfileSchema.parse(JSON.parse(profileJson));
 }

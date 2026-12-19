@@ -25,46 +25,54 @@ authRouter.post(
     async (c) => {
         const { code, verifier } = c.req.valid("json");
 
-        const profile = await fetchGoogleProfile(code, verifier);
-        if (!profile?.email_verified) {
+        // ask Google who this code belongs to
+        const googleProfile = await fetchGoogleProfile(code, verifier);
+        if (!googleProfile?.email_verified) {
             return c.json({ message: "Google login failed" }, 401);
         }
 
+        // has this Google account logged in before?
         const googleAccount = await db
             .selectFrom("auth_accounts")
             .select("user_id")
             .where("provider", "=", "google")
-            .where("provider_account_id", "=", profile.sub)
+            .where("provider_account_id", "=", googleProfile.sub)
             .executeTakeFirst();
         let userId = googleAccount?.user_id;
 
+        // first time with this Google account
         if (!userId) {
+            // the email may already belong to a user
             const userWithSameEmail = await db
                 .selectFrom("users")
                 .select("id")
-                .where(sql`lower(email)`, "=", profile.email.toLowerCase())
+                .where(sql`lower(email)`, "=", googleProfile.email.toLowerCase())
                 .executeTakeFirst();
+
+            // save the user and the Google account together, or neither
             userId = await db.transaction().execute(async (trx) => {
                 let linkedUserId = userWithSameEmail?.id;
 
+                // nobody has this email, so create the user
                 if (!linkedUserId) {
                     const newUser = await trx
                         .insertInto("users")
                         .values({
-                            email: profile.email,
-                            name: profile.name ?? null,
-                            avatar_url: profile.picture ?? null,
+                            email: googleProfile.email,
+                            name: googleProfile.name ?? null,
+                            avatar_url: googleProfile.picture ?? null,
                         })
                         .returning("id")
                         .executeTakeFirstOrThrow();
                     linkedUserId = newUser.id;
                 }
 
+                // attach the Google account to the user
                 await trx
                     .insertInto("auth_accounts")
                     .values({
                         provider: "google",
-                        provider_account_id: profile.sub,
+                        provider_account_id: googleProfile.sub,
                         user_id: linkedUserId,
                     })
                     .execute();
@@ -72,8 +80,9 @@ authRouter.post(
             });
         }
 
-        const token = await createSession(userId);
-        setCookie(c, "session", token, {
+        // log the user in
+        const sessionToken = await createSession(userId);
+        setCookie(c, "session", sessionToken, {
             ...cookieOptions,
             maxAge: SESSION_SECONDS,
         });
@@ -81,13 +90,19 @@ authRouter.post(
     },
 );
 
+// returns the logged-in user
 authRouter.get("/me", requireAuth, (c) => {
     return c.json<User>(c.get("user"));
 });
 
 authRouter.post("/logout", async (c) => {
-    const token = getCookie(c, "session");
-    if (token) await deleteSession(token);
+    // end the session in the database, if there is one
+    const sessionToken = getCookie(c, "session");
+    if (sessionToken) {
+        await deleteSession(sessionToken);
+    }
+
+    // remove the cookie from the browser
     deleteCookie(c, "session", cookieOptions);
     return c.body(null, 204);
 });

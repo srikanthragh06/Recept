@@ -3,6 +3,7 @@ import path from "node:path";
 import { FileMigrationProvider, Migrator } from "kysely/migration";
 import { db } from "./index.ts";
 
+// reads the migration files from the migrations folder
 const migrator = new Migrator({
     db,
     provider: new FileMigrationProvider({
@@ -12,15 +13,22 @@ const migrator = new Migrator({
     }),
 });
 
-const { error, results } = await migrator.migrateToLatest();
+// apply every migration that has not run yet
+const { error: migrationError, results: migrationResults } =
+    await migrator.migrateToLatest();
 
-for (const result of results ?? []) {
-    console.log(`${result.migrationName}: ${result.status}`);
+// report what ran
+for (const migrationResult of migrationResults ?? []) {
+    console.log(
+        `${migrationResult.migrationName}: ${migrationResult.status}`,
+    );
 }
 
-if (error) {
-    console.error("Migration failed:", error);
+// a non-zero exit code tells the caller it failed
+if (migrationError) {
+    console.error("Migration failed:", migrationError);
     process.exitCode = 1;
 }
 
+// close the connections so the script can exit
 await db.destroy();

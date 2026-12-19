@@ -5,8 +5,8 @@ import { findSessionUser } from "./session.ts";
 
 export const requireAuth = defineMiddleware<{ Variables: { user: User } }>(async (c, next) => {
     // read the session cookie and find who it belongs to
-    const token = getCookie(c, "session");
-    const user = token ? await findSessionUser(token) : undefined;
+    const sessionToken = getCookie(c, "session");
+    const user = sessionToken ? await findSessionUser(sessionToken) : undefined;
 
     // stop here if nobody is logged in
     if (!user) {

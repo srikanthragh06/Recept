@@ -1,8 +1,8 @@
 import { Navigate, Outlet } from "react-router";
-import { useUser } from "./useUser";
+import { useAuthMe } from "./useAuthMe";
 
 export default function RequireAuth() {
-    const { data: user, isPending, error } = useUser();
+    const { data: user, isPending, error } = useAuthMe();
 
     // wait until the backend says who this is
     if (isPending) {

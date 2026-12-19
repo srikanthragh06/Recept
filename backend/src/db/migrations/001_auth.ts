@@ -1,6 +1,7 @@
 import { type Kysely, sql } from "kysely";
 
 export async function up(db: Kysely<any>): Promise<void> {
+    // one row per person
     await db.schema
         .createTable("users")
         .addColumn("id", "uuid", (col) => col.primaryKey().defaultTo(sql`gen_random_uuid()`))
@@ -18,6 +19,7 @@ export async function up(db: Kysely<any>): Promise<void> {
         .expression(sql`lower(email)`)
         .execute();
 
+    // one row per sign-in method of a user
     await db.schema
         .createTable("auth_accounts")
         .addColumn("provider", "text", (col) => col.notNull())
@@ -29,6 +31,7 @@ export async function up(db: Kysely<any>): Promise<void> {
 
     await db.schema.createIndex("auth_accounts_user_id_idx").on("auth_accounts").column("user_id").execute();
 
+    // one row per logged-in browser
     await db.schema
         .createTable("sessions")
         .addColumn("token_hash", "text", (col) => col.primaryKey())
@@ -40,6 +43,7 @@ export async function up(db: Kysely<any>): Promise<void> {
     await db.schema.createIndex("sessions_user_id_idx").on("sessions").column("user_id").execute();
 }
 
+// drop in reverse order, because the other tables point to users
 export async function down(db: Kysely<any>): Promise<void> {
     await db.schema.dropTable("sessions").execute();
     await db.schema.dropTable("auth_accounts").execute();
