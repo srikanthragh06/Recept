@@ -14,4 +14,4 @@ COPY backend backend
 COPY shared shared
 
 EXPOSE 3000
-CMD ["pnpm", "dev"]
+CMD pnpm --filter @recept/shared build && pnpm --filter "@recept/backend..." --parallel dev
