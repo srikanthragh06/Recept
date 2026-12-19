@@ -3,18 +3,18 @@
     "private": true,
     "type": "module",
     "scripts": {
-        "dev": "tsc-watch --noEmit --onSuccess \"node src/index.ts\"",
+        "dev": "nodemon",
         "build": "tsc",
         "start": "node dist/index.js"
     },
     "dependencies": {
         "@hono/node-server": "^2.1.13",
-        "hono": "^5.0.3",
-        "@recept/shared": "workspace:*"
+        "@recept/shared": "workspace:*",
+        "hono": "^5.0.3"
     },
     "devDependencies": {
         "@types/node": "^22.20.8",
-        "tsc-watch": "^7.2.1",
+        "nodemon": "^3.1.14",
         "typescript": "^7.1.2"
     }
 }
