@@ -2,7 +2,7 @@ import { userSchema } from "@recept/shared";
 import { useQuery } from "@tanstack/react-query";
 
 // null means nobody is logged in
-async function fetchUser() {
+async function fetchAuthMe() {
     const response = await fetch("/api/auth/me");
     if (response.status === 401) {
         return null;
@@ -15,5 +15,5 @@ async function fetchUser() {
 
 // the logged-in user, cached and shared by every component
 export function useAuthMe() {
-    return useQuery({ queryKey: ["me"], queryFn: fetchUser });
+    return useQuery({ queryKey: ["me"], queryFn: fetchAuthMe });
 }
