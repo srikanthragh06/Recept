@@ -238,6 +238,9 @@ importers:
       '@hono/node-server':
         specifier: ^2.1.13
         version: 2.1.13(hono@5.0.3)
+      '@hono/zod-validator':
+        specifier: ^0.9.1
+        version: 0.9.1(hono@5.0.3)(zod@4.6.7)
       '@recept/shared':
         specifier: workspace:*
         version: link:../shared
@@ -315,6 +318,12 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       hono: ^4 || ^5.0.0-0
+
+  '@hono/zod-validator@0.9.1':
+    resolution: {integrity: sha512-iiv6w0qrIc0arfvCtUqBWsvl4fXjzaTcQcCJTTtCnkawF9HHGE+KjEl0ox3gQJ6rKZEgE3mLExlQCF72M+mNuw==}
+    peerDependencies:
+      hono: '>=4.11.2'
+      zod: ^3.25.0 || ^4.0.0
 
   '@oxc-project/types@0.163.0':
     resolution: {integrity: sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==}
@@ -973,6 +982,11 @@ snapshots:
   '@hono/node-server@2.1.13(hono@5.0.3)':
     dependencies:
       hono: 5.0.3
+
+  '@hono/zod-validator@0.9.1(hono@5.0.3)(zod@4.6.7)':
+    dependencies:
+      hono: 5.0.3
+      zod: 4.6.7
 
   '@oxc-project/types@0.163.0': {}
 

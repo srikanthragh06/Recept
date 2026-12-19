@@ -2,6 +2,7 @@
 import "./env.ts";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
+import { HTTPException } from "hono/http-exception";
 import type { HealthResponse } from "@recept/shared";
 import { authRouter } from "./auth/routes.ts";
 import { checkDatabaseConnection } from "./db.ts";
@@ -9,6 +10,10 @@ import { checkDatabaseConnection } from "./db.ts";
 const app = new Hono();
 
 app.onError((error, c) => {
+    // expected errors, such as malformed JSON, keep their own status
+    if (error instanceof HTTPException) {
+        return c.json({ message: error.message }, error.status);
+    }
     console.error(error);
     return c.json({ message: "Internal server error" }, 500);
 });

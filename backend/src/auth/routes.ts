@@ -4,6 +4,7 @@ import { sql } from "kysely";
 import { googleCallbackSchema, type User } from "@recept/shared";
 import { db } from "../db.ts";
 import { env } from "../env.ts";
+import { validateJson } from "../validate.ts";
 import { fetchGoogleProfile } from "./google.ts";
 import {
     createSession,
@@ -21,73 +22,68 @@ const cookieOptions = {
 
 export const authRouter = new Hono();
 
-authRouter.post("/google/callback", async (c) => {
-    // other sites can't send JSON here without a CORS preflight, so they can't log a user in
-    const isJson = c.req.header("content-type")?.startsWith("application/json");
-    const body = googleCallbackSchema.safeParse(
-        await c.req.json().catch(() => null),
-    );
-    if (!isJson || !body.success) {
-        return c.json({ message: "Invalid login request" }, 400);
-    }
+// only JSON bodies are read, so other sites can't log a user in without a CORS preflight
+authRouter.post(
+    "/google/callback",
+    validateJson(googleCallbackSchema),
+    async (c) => {
+        const { code, verifier } = c.req.valid("json");
 
-    const profile = await fetchGoogleProfile(
-        body.data.code,
-        body.data.verifier,
-    );
-    if (!profile?.email_verified) {
-        return c.json({ message: "Google login failed" }, 401);
-    }
+        const profile = await fetchGoogleProfile(code, verifier);
+        if (!profile?.email_verified) {
+            return c.json({ message: "Google login failed" }, 401);
+        }
 
-    const googleAccount = await db
-        .selectFrom("auth_accounts")
-        .select("user_id")
-        .where("provider", "=", "google")
-        .where("provider_account_id", "=", profile.sub)
-        .executeTakeFirst();
-    let userId = googleAccount?.user_id;
-
-    if (!userId) {
-        const userWithSameEmail = await db
-            .selectFrom("users")
-            .select("id")
-            .where(sql`lower(email)`, "=", profile.email.toLowerCase())
+        const googleAccount = await db
+            .selectFrom("auth_accounts")
+            .select("user_id")
+            .where("provider", "=", "google")
+            .where("provider_account_id", "=", profile.sub)
             .executeTakeFirst();
-        userId = await db.transaction().execute(async (trx) => {
-            let linkedUserId = userWithSameEmail?.id;
+        let userId = googleAccount?.user_id;
 
-            if (!linkedUserId) {
-                const newUser = await trx
-                    .insertInto("users")
+        if (!userId) {
+            const userWithSameEmail = await db
+                .selectFrom("users")
+                .select("id")
+                .where(sql`lower(email)`, "=", profile.email.toLowerCase())
+                .executeTakeFirst();
+            userId = await db.transaction().execute(async (trx) => {
+                let linkedUserId = userWithSameEmail?.id;
+
+                if (!linkedUserId) {
+                    const newUser = await trx
+                        .insertInto("users")
+                        .values({
+                            email: profile.email,
+                            name: profile.name ?? null,
+                            avatar_url: profile.picture ?? null,
+                        })
+                        .returning("id")
+                        .executeTakeFirstOrThrow();
+                    linkedUserId = newUser.id;
+                }
+
+                await trx
+                    .insertInto("auth_accounts")
                     .values({
-                        email: profile.email,
-                        name: profile.name ?? null,
-                        avatar_url: profile.picture ?? null,
+                        provider: "google",
+                        provider_account_id: profile.sub,
+                        user_id: linkedUserId,
                     })
-                    .returning("id")
-                    .executeTakeFirstOrThrow();
-                linkedUserId = newUser.id;
-            }
+                    .execute();
+                return linkedUserId;
+            });
+        }
 
-            await trx
-                .insertInto("auth_accounts")
-                .values({
-                    provider: "google",
-                    provider_account_id: profile.sub,
-                    user_id: linkedUserId,
-                })
-                .execute();
-            return linkedUserId;
+        const token = await createSession(userId);
+        setCookie(c, "session", token, {
+            ...cookieOptions,
+            maxAge: SESSION_SECONDS,
         });
-    }
-
-    const token = await createSession(userId);
-    setCookie(c, "session", token, {
-        ...cookieOptions,
-        maxAge: SESSION_SECONDS,
-    });
-    return c.body(null, 204);
-});
+        return c.body(null, 204);
+    },
+);
 
 authRouter.get("/me", async (c) => {
     const token = getCookie(c, "session");
