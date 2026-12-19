@@ -1,19 +1,17 @@
-import { healthResponseSchema } from "@recept/shared";
-import { useQuery } from "@tanstack/react-query";
-
-async function fetchHealth() {
-    const res = await fetch("/api/health");
-    if (!res.ok) throw new Error(`Health check failed: ${res.status}`);
-    return healthResponseSchema.parse(await res.json());
-}
+import { Route, Routes } from "react-router";
+import LoginPage from "./auth/LoginPage";
+import RequireAuth from "./auth/RequireAuth";
+import HomePage from "./home/HomePage";
 
 export default function App() {
-    const { data, error, isPending } = useQuery({
-        queryKey: ["health"],
-        queryFn: fetchHealth,
-    });
+    return (
+        <Routes>
+            <Route path="/login" element={<LoginPage />} />
 
-    if (isPending) return <p>Loading...</p>;
-    if (error) return <p>{error.message}</p>;
-    return <p>Backend: {data.status}</p>;
+            {/* everything inside needs a logged-in user */}
+            <Route element={<RequireAuth />}>
+                <Route path="/" element={<HomePage />} />
+            </Route>
+        </Routes>
+    );
 }
