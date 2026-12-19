@@ -1,23 +1,25 @@
+// first, so a missing variable stops the server before anything else loads
+import "./env.ts";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { sql } from "kysely";
 import type { HealthResponse } from "@recept/shared";
-import { db } from "./db.ts";
+import { authRouter } from "./auth/routes.ts";
+import { checkDatabaseConnection } from "./db.ts";
 
 const app = new Hono();
+
+app.onError((error, c) => {
+    console.error(error);
+    return c.json({ message: "Internal server error" }, 500);
+});
 
 app.get("/health", (c) => {
     return c.json<HealthResponse>({ status: "ok" });
 });
 
-// the pool connects lazily, so run a query now to fail at startup
-try {
-    await sql`select 1`.execute(db);
-    console.log("Database connected");
-} catch (error) {
-    console.error("Database connection failed:", error);
-    process.exit(1);
-}
+app.route("/auth", authRouter);
+
+await checkDatabaseConnection();
 
 serve({ fetch: app.fetch, port: 3000 }, (info) => {
     console.log(`Server running on http://localhost:${info.port}`);
