@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { db } from "../db.ts";
+import { db } from "../db/index.ts";
 
 export const SESSION_SECONDS = 60 * 60 * 24 * 30;
 
