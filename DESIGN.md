@@ -147,9 +147,12 @@ Admin or Member. The role belongs to the membership (user + workspace), not the 
 
 ### UI
 
-- Sidebar (black): logo, workspace switcher, Home, Members, signed-in email. Active item is white with black text.
+- Sidebar (black): logo, workspace switcher, Home, Members, Settings (admins only), account row. Active item is white with black text.
+- Settings (`/w/:slug/settings`, admins only): workspace name field and "Save name". Renaming does not change the slug, so links keep working. Trim the name and don't allow it empty.
 - Members page: max width 760px, rows separated by `--border`. Members see no invite button, row menus or pending invites. You can't act on your own row; use "Leave workspace".
 - Member menu: "Make admin" or "Make member", and "Remove from workspace".
 - Dialogs: 440px, 12px radius, 32px padding, backdrop `rgba(23,23,26,0.55)`.
 - Destructive buttons and links: `#B42318`.
 - Phones: not designed. Stack the sidebar on top, let rows wrap, no sideways scroll.
+- Account row (bottom of sidebar): 36px tangerine initials avatar (or Google photo), name and email, each cut off with an ellipsis if long. Click opens a menu above it with "Log out"; close on outside click or Escape.
+- Log out ends the session on the server and goes to Login, no confirmation. "Name your workspace" has no sidebar, so it shows a plain "Log out" link.
