@@ -14,13 +14,14 @@ workspaceRouter.get("/", requireAuth, async (c) => {
     // select workspaces.name, workspaces.slug, memberships.role
     // from memberships
     // inner join workspaces on workspaces.id = memberships.workspace_id
-    // where memberships.user_id = ?
+    // where memberships.user_id = ? and memberships.removed_at is null
     // order by memberships.created_at
     const workspaces = await db
         .selectFrom("memberships")
         .innerJoin("workspaces", "workspaces.id", "memberships.workspace_id")
         .select(["workspaces.name", "workspaces.slug", "memberships.role"])
         .where("memberships.user_id", "=", c.get("user").id)
+        .where("memberships.removed_at", "is", null)
         .orderBy("memberships.created_at")
         .execute();
     return c.json<Workspace[]>(workspaces);

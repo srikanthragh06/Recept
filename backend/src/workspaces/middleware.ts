@@ -11,13 +11,14 @@ export function requireRole(minimumRole: WorkspaceRole) {
         // select workspaces.id as workspaceId, memberships.role
         // from memberships
         // inner join workspaces on workspaces.id = memberships.workspace_id
-        // where workspaces.slug = ? and memberships.user_id = ?
+        // where workspaces.slug = ? and memberships.user_id = ? and memberships.removed_at is null
         const membership = await db
             .selectFrom("memberships")
             .innerJoin("workspaces", "workspaces.id", "memberships.workspace_id")
             .select(["workspaces.id as workspaceId", "memberships.role"])
             .where("workspaces.slug", "=", c.req.param("slug")!)
             .where("memberships.user_id", "=", c.get("user").id)
+            .where("memberships.removed_at", "is", null)
             .executeTakeFirst();
 
         // same answer for a missing workspace, so outsiders can't tell which exist

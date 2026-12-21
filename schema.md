@@ -67,6 +67,7 @@ Indexes:
 | user_id      | uuid        | not null, references `users(id)`, on delete cascade      |
 | role         | text        | not null, check: `admin` or `member`                     |
 | created_at   | timestamptz | not null, default `now()`                                |
+| removed_at   | timestamptz | nullable; empty while still a member                     |
 
 Indexes:
 

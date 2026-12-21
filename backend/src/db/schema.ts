@@ -39,6 +39,8 @@ export interface Database {
         user_id: string;
         role: WorkspaceRole;
         created_at: CreatedAt;
+        // empty while a member; never given on insert
+        removed_at: ColumnType<Date | null, never, Date | null>;
     };
     invites: {
         id: Generated<string>;
