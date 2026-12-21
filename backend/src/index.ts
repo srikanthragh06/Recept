@@ -8,6 +8,7 @@ import { HTTPException } from "hono/http-exception";
 
 import { authRouter } from "./auth/routes.ts";
 import { checkDatabaseConnection } from "./db/index.ts";
+import { inviteRouter } from "./invites/routes.ts";
 import { workspaceRouter } from "./workspaces/routes.ts";
 
 const app = new Hono();
@@ -36,6 +37,9 @@ app.route("/auth", authRouter);
 
 // /workspaces/* is written in workspaces/routes.ts
 app.route("/workspaces", workspaceRouter);
+
+// /invites/* is written in invites/routes.ts
+app.route("/invites", inviteRouter);
 
 // ---------- startup ----------
 

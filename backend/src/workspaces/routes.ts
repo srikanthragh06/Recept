@@ -8,6 +8,7 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { requireAuth } from "../auth/middleware.ts";
 import { db } from "../db/index.ts";
+import { revokeInvitesCreatedBy } from "../invites/revoke.ts";
 import { validateJson } from "../lib/validate.ts";
 import { lockWorkspaceAndGetRole } from "./lock.ts";
 import { requireRole } from "./middleware.ts";
@@ -151,6 +152,7 @@ workspaceRouter.patch(
             return c.json({ message: "You can't change your own membership" }, 400);
         }
 
+        // check the caller and save the change together
         const outcome = await db.transaction().execute(async (trx) => {
             // the caller must still be an admin
             const callerRole = await lockWorkspaceAndGetRole(trx, workspaceId, callerId);
@@ -170,9 +172,18 @@ workspaceRouter.patch(
                 .where("removed_at", "is", null)
                 .returning("user_id")
                 .executeTakeFirst();
-            return changedMember ? "done" : "notFound";
+            if (!changedMember) {
+                return "notFound";
+            }
+
+            // a demoted admin's links stop working
+            if (role !== "admin") {
+                await revokeInvitesCreatedBy(trx, workspaceId, memberId);
+            }
+            return "done";
         });
 
+        // answer with how it went
         if (outcome === "forbidden") {
             return c.json({ message: "You don't have access to do this" }, 403);
         }
@@ -201,6 +212,7 @@ workspaceRouter.delete("/:slug/members/:userId", requireAuth, requireRole("admin
         return c.json({ message: "You can't change your own membership" }, 400);
     }
 
+    // remove them and revoke their links together
     const outcome = await db.transaction().execute(async (trx) => {
         // the caller must still be an admin
         const callerRole = await lockWorkspaceAndGetRole(trx, workspaceId, callerId);
@@ -220,9 +232,16 @@ workspaceRouter.delete("/:slug/members/:userId", requireAuth, requireRole("admin
             .where("removed_at", "is", null)
             .returning("user_id")
             .executeTakeFirst();
-        return removedMember ? "done" : "notFound";
+        if (!removedMember) {
+            return "notFound";
+        }
+
+        // their links stop working too
+        await revokeInvitesCreatedBy(trx, workspaceId, memberId);
+        return "done";
     });
 
+    // answer with how it went
     if (outcome === "forbidden") {
         return c.json({ message: "You don't have access to do this" }, 403);
     }
@@ -237,15 +256,16 @@ workspaceRouter.post("/:slug/leave", requireAuth, requireRole("member"), async (
     const { workspaceId } = c.get("membership");
     const userId = c.get("user").id;
 
+    // leave and revoke their links together
     const outcome = await db.transaction().execute(async (trx) => {
         // they may have been removed while waiting
-        const role = await lockWorkspaceAndGetRole(trx, workspaceId, userId);
-        if (!role) {
+        const currentRole = await lockWorkspaceAndGetRole(trx, workspaceId, userId);
+        if (!currentRole) {
             return "notFound";
         }
 
         // an admin can only leave if there is another one
-        if (role === "admin") {
+        if (currentRole === "admin") {
             // select user_id from memberships
             // where workspace_id = ? and user_id != ? and role = 'admin' and removed_at is null
             // limit 1
@@ -272,9 +292,13 @@ workspaceRouter.post("/:slug/leave", requireAuth, requireRole("member"), async (
             .where("workspace_id", "=", workspaceId)
             .where("user_id", "=", userId)
             .execute();
+
+        // their links stop working too
+        await revokeInvitesCreatedBy(trx, workspaceId, userId);
         return "done";
     });
 
+    // answer with how it went
     if (outcome === "notFound") {
         return c.json({ message: "Workspace not found" }, 404);
     }
