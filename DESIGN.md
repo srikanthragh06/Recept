@@ -86,11 +86,11 @@ Also where signed-out users are redirected.
 
 White page, padding `32px 40px`, logo top left, content centred in a 440px column. Above the heading, a progress line reads "Google [6px bar] Recept".
 
-| State   | Bar                                                   | Heading          | Text                                                                           |
-| ------- | ----------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
-| Loading | 45% tangerine segment sliding, 1.3s ease-in-out, loop | Logging in...    | Checking your Google account.                                                  |
-| Success | solid black                                           | You're logged in | Opening your home page...                                                      |
-| Failed  | red, ✕, then grey                                     | Login failed     | Google sign-in didn't finish. Try again.                                       |
+| State   | Bar                                                   | Heading          | Text                                     |
+| ------- | ----------------------------------------------------- | ---------------- | ---------------------------------------- |
+| Loading | 45% tangerine segment sliding, 1.3s ease-in-out, loop | Logging in...    | Checking your Google account.            |
+| Success | solid black                                           | You're logged in | Opening your home page...                |
+| Failed  | red, ✕, then grey                                     | Login failed     | Google sign-in didn't finish. Try again. |
 
 - Success goes to `/`. Failed shows a "Try again" button that goes to `/login`.
 - Loading and success use `role="status"`; failed uses `role="alert"`.
@@ -156,3 +156,10 @@ Admin or Member. The role belongs to the membership (user + workspace), not the 
 - Phones: not designed. Stack the sidebar on top, let rows wrap, no sideways scroll.
 - Account row (bottom of sidebar): 36px tangerine initials avatar (or Google photo), name and email, each cut off with an ellipsis if long. Click opens a menu above it with "Log out"; close on outside click or Escape.
 - Log out ends the session on the server and goes to Login, no confirmation. "Name your workspace" has no sidebar, so it shows a plain "Log out" link.
+
+### Opening `/`
+
+- The logo and wordmark in the sidebar link to `/`.
+- `/` finds the last used workspace and redirects to `/w/:slug`; with none, to "Name your workspace". If the last one is no longer yours, pick another you belong to. Use a redirect that replaces history, so Back doesn't loop.
+- While this runs: centred mascot (128x96), 200px tangerine loading bar (same motion as the Google callback), "Opening your workspace". Show it only if the lookup takes over 300ms, to avoid a flash.
+- If the lookup fails, don't send the user to "Name your workspace"; show an error with "Try again".
