@@ -2,6 +2,7 @@ import type { Member } from "@recept/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { useAuthMe } from "../../auth/hooks/useAuthMe";
+import LeaveWorkspaceDialog from "../components/LeaveWorkspaceDialog";
 import MemberMenu from "../components/MemberMenu";
 import RemoveMemberDialog from "../components/RemoveMemberDialog";
 import { useChangeMemberRole } from "../hooks/useChangeMemberRole";
@@ -21,6 +22,9 @@ export default function MembersPage() {
 
     const workspace = workspaces?.find((candidate) => candidate.slug === slug);
     const isAdmin = workspace?.role === "admin";
+
+    const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
+    const isOnlyAdmin = isAdmin && members?.filter((member) => member.role === "admin").length === 1;
 
     return (
         <main className="flex-1 px-16 py-14 font-body text-ink">
@@ -85,6 +89,29 @@ export default function MembersPage() {
                         );
                     })}
                 </ul>
+
+                {members && (
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setIsLeaveDialogOpen(true);
+                        }}
+                        className="mt-10 text-[15px] font-semibold text-error underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+                    >
+                        Leave workspace
+                    </button>
+                )}
+
+                {isLeaveDialogOpen && workspace && (
+                    <LeaveWorkspaceDialog
+                        slug={slug}
+                        workspaceName={workspace.name}
+                        isOnlyAdmin={isOnlyAdmin}
+                        onClose={() => {
+                            setIsLeaveDialogOpen(false);
+                        }}
+                    />
+                )}
 
                 {memberToRemove && workspace && (
                     <RemoveMemberDialog
