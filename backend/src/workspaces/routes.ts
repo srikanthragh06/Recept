@@ -9,7 +9,7 @@ import { z } from "zod";
 import { requireAuth } from "../auth/middleware.ts";
 import { db } from "../db/index.ts";
 import { validateJson } from "../lib/validate.ts";
-import { lockWorkspaceAndGetRole } from "./helpers.ts";
+import { lockWorkspaceAndGetRole } from "./lock.ts";
 import { requireRole } from "./middleware.ts";
 import { slugFromName, slugWithSuffix } from "./slug.ts";
 
