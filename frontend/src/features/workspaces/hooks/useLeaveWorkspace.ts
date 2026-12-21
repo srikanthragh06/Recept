@@ -1,7 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useNavigate } from "react-router";
 
 export function useLeaveWorkspace(slug: string) {
     const queryClient = useQueryClient();
+    const navigate = useNavigate();
 
     return useMutation({
         mutationFn: async () => {
@@ -10,9 +12,10 @@ export function useLeaveWorkspace(slug: string) {
                 throw new Error(`Could not leave the workspace: ${response.status}`);
             }
         },
-        // WorkspaceLayout sees the workspace is gone from the list and goes to "/"
         onSuccess: () => {
-            return queryClient.invalidateQueries({ queryKey: ["workspaces"] });
+            // forget the old list, then let "/" open another workspace
+            queryClient.removeQueries({ queryKey: ["workspaces"] });
+            navigate("/", { replace: true });
         },
         // someone may have changed the admins, so load the members again
         onError: () => {

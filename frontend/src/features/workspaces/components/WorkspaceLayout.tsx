@@ -1,15 +1,16 @@
 import { useEffect } from "react";
-import { Navigate, Outlet, useParams } from "react-router";
+import { Outlet, useParams } from "react-router";
 import CenteredMessage from "../../../components/CenteredMessage";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { saveLastWorkspaceSlug } from "../lastWorkspace";
 import Sidebar from "./Sidebar";
 import WorkspaceLoading from "./WorkspaceLoading";
+import WorkspaceNotFound from "./WorkspaceNotFound";
 
 // wraps every /w/:slug page
 export default function WorkspaceLayout() {
     const { slug } = useParams();
-    const { data: workspaces, isPending } = useWorkspaces();
+    const { data: workspaces, isPending, isFetching } = useWorkspaces();
 
     // the one in the address, if it is yours
     const workspace = workspaces?.find((candidate) => candidate.slug === slug);
@@ -21,16 +22,15 @@ export default function WorkspaceLayout() {
         }
     }, [workspace]);
 
-    // wait for your list of workspaces
-    if (isPending) {
+    // wait for your list of workspaces; a just created one may still be on its way
+    if (isPending || (!workspace && isFetching)) {
         return <WorkspaceLoading />;
     }
     if (!workspaces) {
         return <CenteredMessage text="Could not reach the server" />;
     }
-    // not yours, so "/" picks another
     if (!workspace) {
-        return <Navigate to="/" replace />;
+        return <WorkspaceNotFound />;
     }
 
     return (
