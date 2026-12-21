@@ -14,11 +14,12 @@ const buttonClass =
 // what someone sees when they open an invite link
 export default function InvitePage() {
     const { token = "" } = useParams();
-    const { data: invite, isPending, error } = useInvitePreview(token);
+    const { data: invitePreview, isPending, error } = useInvitePreview(token);
     const { data: user } = useAuthMe();
     const { mutate: logout } = useLogout();
-    const { mutate: join, isPending: isJoining, isError: hasJoinFailed } = useAcceptInvite(token);
+    const { mutate: acceptInvite, isPending: isJoining, isError: hasJoinFailed } = useAcceptInvite(token);
 
+    // wait until the backend says where the link leads
     if (isPending) {
         return <CenteredMessage text="Loading..." />;
     }
@@ -27,22 +28,23 @@ export default function InvitePage() {
     }
 
     // already in the workspace, so the link just opens it
-    if (invite?.joined) {
-        return <Navigate to={`/w/${invite.slug}`} replace />;
+    if (invitePreview?.joined) {
+        return <Navigate to={`/w/${invitePreview.slug}`} replace />;
     }
 
+    // the invitation, or a notice that the link does not work
     return (
         <div className="flex min-h-dvh flex-col bg-white px-6 py-8 font-body text-ink">
             <LogoHeader />
 
             <main className="flex flex-1 items-center justify-center">
                 <div className="w-full max-w-[440px]">
-                    {invite ? (
+                    {invitePreview ? (
                         <>
-                            <h1 className={titleClass}>Join {invite.workspaceName}</h1>
+                            <h1 className={titleClass}>Join {invitePreview.workspaceName}</h1>
                             <p className={textClass}>
-                                {invite.inviterName} invited you to join as {invite.role === "admin" ? "an" : "a"}{" "}
-                                <strong className="font-semibold capitalize">{invite.role}</strong>.
+                                {invitePreview.inviterName} invited you to join as {invitePreview.role === "admin" ? "an" : "a"}{" "}
+                                <strong className="font-semibold capitalize">{invitePreview.role}</strong>.
                             </p>
 
                             {hasJoinFailed && (
@@ -55,7 +57,7 @@ export default function InvitePage() {
                                 type="button"
                                 disabled={isJoining}
                                 onClick={() => {
-                                    join();
+                                    acceptInvite();
                                 }}
                                 className={buttonClass}
                             >

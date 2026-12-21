@@ -13,22 +13,24 @@ import { useWorkspaces } from "../hooks/useWorkspaces";
 import { initialsOf } from "../initialsOf";
 
 export default function MembersPage() {
+    // the members, the logged-in user and their workspaces
     const { slug = "" } = useParams();
     const { data: members, isPending } = useMembers(slug);
     const { data: user } = useAuthMe();
     const { data: workspaces } = useWorkspaces();
     const { mutate: changeRole, isError: hasRoleChangeFailed } = useChangeMemberRole(slug);
 
-    // the person the "Remove" pop-up is asking about, if it is open
+    // which pop-up is open; "Remove" also needs the person it is asking about
     const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
-
-    const workspace = workspaces?.find((candidate) => candidate.slug === slug);
-    const isAdmin = workspace?.role === "admin";
-
     const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
     const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
+
+    // what this user may do here
+    const workspace = workspaces?.find((candidate) => candidate.slug === slug);
+    const isAdmin = workspace?.role === "admin";
     const isOnlyAdmin = isAdmin && members?.filter((member) => member.role === "admin").length === 1;
 
+    // the list of members, then the pending invites and the pop-ups
     return (
         <main className="flex-1 px-5 py-8 font-body text-ink md:px-16 md:py-14">
             <div className="max-w-[760px]">

@@ -42,7 +42,7 @@ workspaceRouter.post("/", requireAuth, validateJson(workspaceNameSchema), async 
     const userId = c.get("user").id;
 
     // save the workspace and its first admin together, or neither
-    const slug = await db.transaction().execute(async (trx) => {
+    const newSlug = await db.transaction().execute(async (trx) => {
         const plainSlug = slugFromName(name);
 
         // try the plain slug; nothing comes back if it is taken
@@ -79,7 +79,7 @@ workspaceRouter.post("/", requireAuth, validateJson(workspaceNameSchema), async 
         return newWorkspace.slug;
     });
 
-    return c.json({ slug }, 201);
+    return c.json({ slug: newSlug }, 201);
 });
 
 // renames a workspace; the slug stays, so links keep working

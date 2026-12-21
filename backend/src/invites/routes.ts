@@ -137,6 +137,10 @@ inviteRouter.delete(
 
 // what a link leads to, shown before joining
 inviteRouter.get("/:token", requireAuth, async (c) => {
+    // the database knows the link only by its hash
+    const tokenHash = hashInviteToken(c.req.param("token"));
+    const userId = c.get("user").id;
+
     // find the invite, its workspace, who sent it, and whether the user is already a member
     // select invites.role, invites.used_at as usedAt, invites.revoked_at as revokedAt,
     //        invites.expires_at as expiresAt, workspaces.name as workspaceName, workspaces.slug,
@@ -154,7 +158,7 @@ inviteRouter.get("/:token", requireAuth, async (c) => {
         .leftJoin("memberships", (join) =>
             join
                 .onRef("memberships.workspace_id", "=", "invites.workspace_id")
-                .on("memberships.user_id", "=", c.get("user").id)
+                .on("memberships.user_id", "=", userId)
                 .on("memberships.removed_at", "is", null),
         )
         .select([
@@ -168,7 +172,7 @@ inviteRouter.get("/:token", requireAuth, async (c) => {
             "users.email as inviterEmail",
             "memberships.user_id as joinedUserId",
         ])
-        .where("invites.token_hash", "=", hashInviteToken(c.req.param("token")))
+        .where("invites.token_hash", "=", tokenHash)
         .executeTakeFirst();
 
     // no invite has this token
@@ -187,7 +191,7 @@ inviteRouter.get("/:token", requireAuth, async (c) => {
     }
 
     // so does a link from before they were removed
-    if (await wasRemovedAfterInvite(db, hashInviteToken(c.req.param("token")), c.get("user").id)) {
+    if (await wasRemovedAfterInvite(db, tokenHash, userId)) {
         return c.json(INVALID_INVITE, 404);
     }
 

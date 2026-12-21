@@ -7,6 +7,7 @@ async function logout() {
     }
 }
 
+// end the session on the backend
 export function useLogout() {
     const queryClient = useQueryClient();
 

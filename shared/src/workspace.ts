@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { userSchema } from "./auth.js";
 
+// the roles a member can have
 export const workspaceRoleSchema = z.enum(["admin", "member"]);
 
 // a higher number can do everything a lower one can

@@ -20,6 +20,8 @@ export default function SettingsPage() {
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+
+        // save the name typed in the form
         const name = String(new FormData(event.currentTarget).get("name"));
         renameWorkspace({ name });
     }

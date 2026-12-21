@@ -38,11 +38,11 @@ export default function GoogleCallbackPage() {
         if (!isLoggedIn) {
             return;
         }
-        const homeTimer = setTimeout(() => {
+        const redirectTimer = setTimeout(() => {
             navigate(takeInvitePath() ?? "/", { replace: true });
         }, SUCCESS_SCREEN_MS);
         return () => {
-            clearTimeout(homeTimer);
+            clearTimeout(redirectTimer);
         };
     }, [isLoggedIn, navigate]);
 

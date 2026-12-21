@@ -1,5 +1,6 @@
 import { createHash, randomBytes } from "node:crypto";
 
+// how long an invite link works: 7 days
 export const INVITE_SECONDS = 60 * 60 * 24 * 7;
 
 // goes into the invite link

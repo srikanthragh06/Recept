@@ -10,7 +10,7 @@ type LeaveWorkspaceDialogProps = {
 
 // asks before leaving; the only admin is told why they cannot
 export default function LeaveWorkspaceDialog({ slug, workspaceName, isOnlyAdmin, onClose }: LeaveWorkspaceDialogProps) {
-    const { mutate: leave, isPending: isLeaving, isError: hasLeaveFailed } = useLeaveWorkspace(slug);
+    const { mutate: leaveWorkspace, isPending: isLeaving, isError: hasLeaveFailed } = useLeaveWorkspace(slug);
 
     return (
         // Radix closes it on Escape or a click outside
@@ -47,7 +47,7 @@ export default function LeaveWorkspaceDialog({ slug, workspaceName, isOnlyAdmin,
                                     type="button"
                                     disabled={isLeaving}
                                     onClick={() => {
-                                        leave();
+                                        leaveWorkspace();
                                     }}
                                     className="h-12 rounded-lg bg-error px-6 text-base font-semibold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
                                 >

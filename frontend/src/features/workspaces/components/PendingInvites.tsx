@@ -20,7 +20,7 @@ function expiryText(expiresAt: string) {
 // the unused invite links; only admins may see them
 export default function PendingInvites({ slug }: { slug: string }) {
     const { data: invites } = useInvites(slug);
-    const { mutate: revoke, isError: hasRevokeFailed } = useRevokeInvite(slug);
+    const { mutate: revokeInvite, isError: hasRevokeFailed } = useRevokeInvite(slug);
 
     // nothing to show while loading, or when there are no links
     if (!invites?.length) {
@@ -57,7 +57,7 @@ export default function PendingInvites({ slug }: { slug: string }) {
                             <button
                                 type="button"
                                 onClick={() => {
-                                    revoke(invite.id);
+                                    revokeInvite(invite.id);
                                 }}
                                 className="text-[15px] font-semibold underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
                             >

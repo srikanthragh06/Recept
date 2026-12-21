@@ -13,6 +13,7 @@ import RequireAuth from "./RequireAuth";
 export default function AppRoutes() {
     return (
         <Routes>
+            {/* logging in */}
             <Route path="/login" element={<LoginPage />} />
             <Route
                 path="/auth/google/callback"

@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+// remove someone else from the workspace
 export function useRemoveMember(slug: string) {
     const queryClient = useQueryClient();
 

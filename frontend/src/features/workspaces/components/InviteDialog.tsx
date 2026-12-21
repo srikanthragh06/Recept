@@ -31,18 +31,23 @@ export default function InviteDialog({ slug, workspaceName, onClose }: InviteDia
 
     function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
-        const form = new FormData(event.currentTarget);
-        const label = String(form.get("label")).trim();
+
+        // read what was typed and picked
+        const formData = new FormData(event.currentTarget);
+        const inviteLabel = String(formData.get("label")).trim();
+
+        // ask for a link
         createInvite({
-            role: form.get("role") as WorkspaceRole,
+            role: formData.get("role") as WorkspaceRole,
             // the server wants no label at all rather than an empty one
-            label: label || undefined,
+            label: inviteLabel || undefined,
         });
     }
 
     // the link is the site's own address followed by the token
     const inviteLink = createdInvite ? `${window.location.origin}/invite/${createdInvite.token}` : "";
 
+    // copy the whole link, and show that it worked
     async function copyLink() {
         await navigator.clipboard.writeText(inviteLink);
         setHasCopied(true);

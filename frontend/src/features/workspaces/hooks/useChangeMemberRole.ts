@@ -1,6 +1,7 @@
 import type { WorkspaceRole } from "@recept/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+// make a member an admin, or an admin a member
 export function useChangeMemberRole(slug: string) {
     const queryClient = useQueryClient();
 

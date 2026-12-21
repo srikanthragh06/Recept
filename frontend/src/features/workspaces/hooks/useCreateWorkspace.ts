@@ -1,11 +1,11 @@
 import type { WorkspaceNameInput } from "@recept/shared";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
-async function createWorkspace(input: WorkspaceNameInput) {
+async function createWorkspace(workspaceInput: WorkspaceNameInput) {
     const response = await fetch("/api/workspaces", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(input),
+        body: JSON.stringify(workspaceInput),
     });
     if (!response.ok) {
         throw new Error(`Could not create the workspace: ${response.status}`);
@@ -14,6 +14,7 @@ async function createWorkspace(input: WorkspaceNameInput) {
     return (await response.json()) as { slug: string };
 }
 
+// create a workspace with the logged-in user as its admin
 export function useCreateWorkspace() {
     const queryClient = useQueryClient();
 

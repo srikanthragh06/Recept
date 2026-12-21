@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 
+// leave the workspace and go to "/"
 export function useLeaveWorkspace(slug: string) {
     const queryClient = useQueryClient();
     const navigate = useNavigate();

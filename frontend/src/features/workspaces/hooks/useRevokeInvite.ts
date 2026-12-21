@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
+// stop an unused invite link from working
 export function useRevokeInvite(slug: string) {
     const queryClient = useQueryClient();
 
