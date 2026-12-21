@@ -8,6 +8,10 @@ type Membership = { workspaceId: string; role: WorkspaceRole };
 export function requireRole(minimumRole: WorkspaceRole) {
     return defineMiddleware<{ Variables: { user: User; membership: Membership } }>(async (c, next) => {
         // find this user's place in the workspace named in the URL
+        // select workspaces.id as workspaceId, memberships.role
+        // from memberships
+        // inner join workspaces on workspaces.id = memberships.workspace_id
+        // where workspaces.slug = ? and memberships.user_id = ?
         const membership = await db
             .selectFrom("memberships")
             .innerJoin("workspaces", "workspaces.id", "memberships.workspace_id")

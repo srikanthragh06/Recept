@@ -10,6 +10,12 @@ export const workspaceRouter = new Hono();
 
 // the logged-in user's workspaces, oldest membership first
 workspaceRouter.get("/", requireAuth, async (c) => {
+    // find the workspaces this user belongs to
+    // select workspaces.name, workspaces.slug, memberships.role
+    // from memberships
+    // inner join workspaces on workspaces.id = memberships.workspace_id
+    // where memberships.user_id = ?
+    // order by memberships.created_at
     const workspaces = await db
         .selectFrom("memberships")
         .innerJoin("workspaces", "workspaces.id", "memberships.workspace_id")
@@ -30,6 +36,10 @@ workspaceRouter.post("/", requireAuth, validateJson(workspaceNameSchema), async 
         const plainSlug = slugFromName(name);
 
         // try the plain slug; nothing comes back if it is taken
+        // insert into workspaces (name, slug)
+        // values (?, ?)
+        // on conflict (slug) do nothing
+        // returning id, slug
         let newWorkspace = await trx
             .insertInto("workspaces")
             .values({ name, slug: plainSlug })
@@ -39,6 +49,9 @@ workspaceRouter.post("/", requireAuth, validateJson(workspaceNameSchema), async 
 
         // taken, so add a random ending
         if (!newWorkspace) {
+            // insert into workspaces (name, slug)
+            // values (?, ?)
+            // returning id, slug
             newWorkspace = await trx
                 .insertInto("workspaces")
                 .values({ name, slug: slugWithSuffix(plainSlug) })
@@ -47,6 +60,8 @@ workspaceRouter.post("/", requireAuth, validateJson(workspaceNameSchema), async 
         }
 
         // the creator is the admin
+        // insert into memberships (workspace_id, user_id, role)
+        // values (?, ?, 'admin')
         await trx
             .insertInto("memberships")
             .values({ workspace_id: newWorkspace.id, user_id: userId, role: "admin" })
@@ -65,6 +80,11 @@ workspaceRouter.patch(
     validateJson(workspaceNameSchema),
     async (c) => {
         const { name } = c.req.valid("json");
+
+        // save the new name
+        // update workspaces
+        // set name = ?
+        // where id = ?
         await db
             .updateTable("workspaces")
             .set({ name })

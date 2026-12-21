@@ -1,6 +1,7 @@
 import { useAuthMe } from "../../auth/hooks/useAuthMe";
 
 export default function HomePage() {
+    // the logged-in user; RequireAuth has already made sure there is one
     const { data: user } = useAuthMe();
 
     return (
