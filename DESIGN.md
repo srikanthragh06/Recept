@@ -90,7 +90,7 @@ White page, padding `32px 40px`, logo top left, content centred in a 440px colum
 | ------- | ----------------------------------------------------- | ---------------- | ------------------------------------------------------------------------------ |
 | Loading | 45% tangerine segment sliding, 1.3s ease-in-out, loop | Logging in...    | Checking your Google account.                                                  |
 | Success | solid black                                           | You're logged in | Opening your home page...                                                      |
-| Failed  | red, ✕, then grey                                     | Login failed     | Google sign-in didn't finish. Try again, or choose a different Google account. |
+| Failed  | red, ✕, then grey                                     | Login failed     | Google sign-in didn't finish. Try again.                                       |
 
 - Success goes to `/`. Failed shows a "Try again" button that goes to `/login`.
 - Loading and success use `role="status"`; failed uses `role="alert"`.

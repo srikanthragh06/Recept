@@ -30,7 +30,7 @@ A pnpm workspace with three packages: `backend` (Hono, Kysely, Postgres), `front
 
 **Requests:** the frontend calls `/api/...`, and the Vite proxy removes `/api` and forwards to the backend. Backend routes therefore have no `/api` prefix. The proxy exists only in development. In production, Compose will not run the backend and frontend together.
 
-**Frontend layout:** `src/router/` holds the route table and route guards. Everything else is grouped by feature in `src/features/<feature>/`, with `pages/` and `hooks/` inside.
+**Frontend layout:** `src/router/` holds the route table and route guards. Everything else is grouped by feature in `src/features/<feature>/`, with `pages/`, `components/` and `hooks/` inside. Components used by more than one feature go in `src/components/`. Colours and fonts are named tokens in `src/index.css`, taken from `DESIGN.md`.
 
 **Backend TypeScript** is run by Node directly in development (type stripping). So imports use `.ts` extensions, type imports use `import type`, and syntax that needs compiling (enums, parameter properties) is not allowed. `shared` is different: its imports use `.js` extensions.
 
