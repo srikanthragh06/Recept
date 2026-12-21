@@ -110,3 +110,46 @@ The app will rarely be used on a phone, so it only needs to work well enough.
 - **Login:** one column. Hide the example conversation. Padding `32px 24px`, h1 56px.
 - **Google callback:** padding `32px 24px`, h1 36px, "Try again" full width.
 - **Home:** not designed yet. Just make sure it doesn't scroll sideways.
+
+## Workspaces
+
+Screens are in the "Workspaces" section of the design canvas.
+
+### Roles
+
+Admin or Member. The role belongs to the membership (user + workspace), not the user.
+
+- Both: see the member list, leave the workspace, and later: read and reply to conversations, take over, pause an agent.
+- Admin only: invite, revoke invites, remove, promote, demote, rename, and later: agents and channels.
+- A workspace always has at least one admin. The last admin can't leave or be demoted. Enforce this in a transaction.
+- Admins can remove or demote other admins, including the creator.
+- Check membership and role on the server for every request.
+- Delete workspace and an Owner role are out of scope for now.
+
+### Data
+
+- `workspaces`: id, name, slug (unique)
+- `memberships`: user_id, workspace_id, role (unique on user_id + workspace_id)
+- `invites`: workspace_id, role, label (optional), token_hash, created_by, expires_at, used_at, revoked_at
+
+### Invites
+
+- Single use, expires after 7 days, revocable. Store only a hash of the token, so the link is shown once.
+- Claim the invite atomically so two people can't both use it.
+- Signed out: go to Login, then return to the invite. Only allow same-site return paths.
+- Accepting needs a click on "Join workspace". Already a member: go straight to the workspace, don't use up the invite.
+
+### Routing and states
+
+- Workspace slug in the URL: `/w/:slug/...`. Invite: `/invite/:token`.
+- After login, open the last used workspace. No workspaces: "Name your workspace".
+- Removed while inside a workspace: on the next request, go to another workspace (or create) and say "You no longer have access to <name>."
+
+### UI
+
+- Sidebar (black): logo, workspace switcher, Home, Members, signed-in email. Active item is white with black text.
+- Members page: max width 760px, rows separated by `--border`. Members see no invite button, row menus or pending invites. You can't act on your own row; use "Leave workspace".
+- Member menu: "Make admin" or "Make member", and "Remove from workspace".
+- Dialogs: 440px, 12px radius, 32px padding, backdrop `rgba(23,23,26,0.55)`.
+- Destructive buttons and links: `#B42318`.
+- Phones: not designed. Stack the sidebar on top, let rows wrap, no sideways scroll.
