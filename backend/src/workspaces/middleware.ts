@@ -1,12 +1,12 @@
-import type { User, WorkspaceRole } from "@recept/shared";
+import { hasRole, type User, type WorkspaceRole } from "@recept/shared";
 import { defineMiddleware } from "hono/handler";
 import { db } from "../db/index.ts";
 
 type Membership = { workspaceId: string; role: WorkspaceRole };
 
-// use after requireAuth: lets only members of the :slug workspace through
-export const requireMembership = defineMiddleware<{ Variables: { user: User; membership: Membership } }>(
-    async (c, next) => {
+// use after requireAuth: lets through members of the :slug workspace with at least this role
+export function requireRole(minimumRole: WorkspaceRole) {
+    return defineMiddleware<{ Variables: { user: User; membership: Membership } }>(async (c, next) => {
         // find this user's place in the workspace named in the URL
         const membership = await db
             .selectFrom("memberships")
@@ -21,16 +21,13 @@ export const requireMembership = defineMiddleware<{ Variables: { user: User; mem
             return c.json({ message: "Workspace not found" }, 404);
         }
 
+        // a member, but without enough access
+        if (!hasRole(membership.role, minimumRole)) {
+            return c.json({ message: "You don't have access to do this" }, 403);
+        }
+
         // hand the membership to the route
         c.set("membership", membership);
         await next();
-    },
-);
-
-// use after requireMembership: lets only admins through
-export const requireAdmin = defineMiddleware<{ Variables: { membership: Membership } }>(async (c, next) => {
-    if (c.get("membership").role !== "admin") {
-        return c.json({ message: "Only admins can do this" }, 403);
-    }
-    await next();
-});
+    });
+}

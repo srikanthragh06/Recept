@@ -3,7 +3,7 @@ import { Hono } from "hono";
 import { requireAuth } from "../auth/middleware.ts";
 import { db } from "../db/index.ts";
 import { validateJson } from "../lib/validate.ts";
-import { requireAdmin, requireMembership } from "./middleware.ts";
+import { requireRole } from "./middleware.ts";
 import { slugFromName, slugWithSuffix } from "./slug.ts";
 
 export const workspaceRouter = new Hono();
@@ -61,8 +61,7 @@ workspaceRouter.post("/", requireAuth, validateJson(workspaceNameSchema), async 
 workspaceRouter.patch(
     "/:slug",
     requireAuth,
-    requireMembership,
-    requireAdmin,
+    requireRole("admin"),
     validateJson(workspaceNameSchema),
     async (c) => {
         const { name } = c.req.valid("json");
