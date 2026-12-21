@@ -1,1 +1,30 @@
 @import "tailwindcss";
+
+/* colours, fonts and animations from DESIGN.md */
+@theme {
+    --color-ink: #17171a;
+    --color-tangerine: #ff6a2b;
+    --color-secondary: #4a4a52;
+    --color-muted: #5f5f68;
+    --color-on-dark-muted: #c9c9d1;
+    --color-dashed-on-dark: #8a8a93;
+    --color-track: #e8e8ec;
+    --color-hover: #f3f3f5;
+    --color-focus: #e0520f;
+    --color-error: #b42318;
+
+    --font-heading: "Bricolage Grotesque", sans-serif;
+    --font-body: "Figtree", sans-serif;
+
+    /* the moving segment on the loading bar */
+    --animate-progress-slide: progress-slide 1.3s ease-in-out infinite;
+
+    @keyframes progress-slide {
+        from {
+            translate: -100% 0;
+        }
+        to {
+            translate: 225% 0;
+        }
+    }
+}
