@@ -12,7 +12,7 @@ import { validateJson } from "../lib/validate.ts";
 import { lockWorkspaceAndGetRole } from "../workspaces/lock.ts";
 import { requireRole } from "../workspaces/middleware.ts";
 import { wasRemovedAfterInvite } from "./revoke.ts";
-import { createInviteToken,hashInviteToken, INVITE_SECONDS } from "./token.ts";
+import { createInviteToken, hashInviteToken, INVITE_SECONDS } from "./token.ts";
 
 const INVALID_INVITE = { message: "This invite link is not valid" };
 
