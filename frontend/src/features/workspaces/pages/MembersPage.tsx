@@ -1,12 +1,19 @@
 import { useParams } from "react-router";
 import { useAuthMe } from "../../auth/hooks/useAuthMe";
+import MemberMenu from "../components/MemberMenu";
+import { useChangeMemberRole } from "../hooks/useChangeMemberRole";
 import { useMembers } from "../hooks/useMembers";
+import { useWorkspaces } from "../hooks/useWorkspaces";
 import { initialsOf } from "../initialsOf";
 
 export default function MembersPage() {
     const { slug = "" } = useParams();
     const { data: members, isPending } = useMembers(slug);
     const { data: user } = useAuthMe();
+    const { data: workspaces } = useWorkspaces();
+    const { mutate: changeRole, isError: hasRoleChangeFailed } = useChangeMemberRole(slug);
+
+    const isAdmin = workspaces?.find((candidate) => candidate.slug === slug)?.role === "admin";
 
     return (
         <main className="flex-1 px-16 py-14 font-body text-ink">
@@ -19,6 +26,12 @@ export default function MembersPage() {
                 {!isPending && !members && (
                     <p role="alert" className="mt-6 text-[15px] text-error">
                         Couldn't load the members. Reload to try again.
+                    </p>
+                )}
+
+                {hasRoleChangeFailed && (
+                    <p role="alert" className="mt-4 mb-2 text-[15px] text-error">
+                        Couldn't change the role. Try again.
                     </p>
                 )}
 
@@ -45,8 +58,19 @@ export default function MembersPage() {
                                     <p className="truncate text-sm leading-[1.2] text-muted">{member.email}</p>
                                 </div>
 
-                                {/* the right margin leaves room for the row's menu, added later */}
-                                <p className="mr-10 w-22 shrink-0 text-[15px] capitalize">{member.role}</p>
+                                <p className="w-22 shrink-0 text-[15px] capitalize">{member.role}</p>
+
+                                {/* admins get a menu on every row but their own */}
+                                <div className="w-10 shrink-0">
+                                    {isAdmin && member.id !== user?.id && (
+                                        <MemberMenu
+                                            member={member}
+                                            onRoleChange={(role) => {
+                                                changeRole({ userId: member.id, role });
+                                            }}
+                                        />
+                                    )}
+                                </div>
                             </li>
                         );
                     })}
