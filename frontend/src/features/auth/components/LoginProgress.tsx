@@ -6,14 +6,17 @@ export default function LoginProgress({ status }: { status: LoginStatus }) {
         <div className="flex items-center gap-3 text-[15px] font-semibold">
             <span>Google</span>
 
+            {/* loading: a segment slides along the bar */}
             {status === "loading" && (
                 <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-track">
                     <div className="h-full w-[45%] animate-progress-slide rounded-full bg-tangerine motion-reduce:animate-none" />
                 </div>
             )}
 
+            {/* success: a full bar */}
             {status === "success" && <div className="h-1.5 flex-1 rounded-full bg-ink" />}
 
+            {/* failed: the bar is broken by a cross */}
             {status === "failed" && (
                 <>
                     <div className="h-1.5 flex-1 rounded-full bg-error" />

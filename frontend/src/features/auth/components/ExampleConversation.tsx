@@ -1,5 +1,5 @@
 // a fixed example chat, shown beside the login form
-const messages = [
+const exampleMessages = [
     { speaker: "Customer", text: "Hi, can I move Thursday's appointment to Friday?" },
     { speaker: "Recept agent", text: "Sure. Friday has 11:00 or 4:30 free. Which suits you?" },
     { speaker: "Customer", text: "4:30. And can I get a refund for last week?" },
@@ -17,7 +17,8 @@ export default function ExampleConversation() {
             </h2>
 
             <div className="mt-9 flex flex-col gap-4">
-                {messages.map((message) => {
+                {/* one bubble per message, with the speaker's name above it */}
+                {exampleMessages.map((message) => {
                     // the agent sits on the right in tangerine, the customer on the left in white
                     const isAgent = message.speaker === "Recept agent";
                     return (
