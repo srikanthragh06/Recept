@@ -1,3 +1,4 @@
+import type { WorkspaceRole } from "@recept/shared";
 import type { ColumnType, Generated } from "kysely";
 
 // set by the database, never updated
@@ -5,9 +6,6 @@ type CreatedAt = ColumnType<Date, never, never>;
 
 // the sign-in services a user can have an account with
 type AuthProvider = "google";
-
-// what a user is allowed to do in a workspace
-type WorkspaceRole = "admin" | "member";
 
 // one entry per table, added along with its migration
 export interface Database {
