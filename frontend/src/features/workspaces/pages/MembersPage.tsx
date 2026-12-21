@@ -1,6 +1,9 @@
+import type { Member } from "@recept/shared";
+import { useState } from "react";
 import { useParams } from "react-router";
 import { useAuthMe } from "../../auth/hooks/useAuthMe";
 import MemberMenu from "../components/MemberMenu";
+import RemoveMemberDialog from "../components/RemoveMemberDialog";
 import { useChangeMemberRole } from "../hooks/useChangeMemberRole";
 import { useMembers } from "../hooks/useMembers";
 import { useWorkspaces } from "../hooks/useWorkspaces";
@@ -13,7 +16,11 @@ export default function MembersPage() {
     const { data: workspaces } = useWorkspaces();
     const { mutate: changeRole, isError: hasRoleChangeFailed } = useChangeMemberRole(slug);
 
-    const isAdmin = workspaces?.find((candidate) => candidate.slug === slug)?.role === "admin";
+    // the person the "Remove" pop-up is asking about, if it is open
+    const [memberToRemove, setMemberToRemove] = useState<Member | null>(null);
+
+    const workspace = workspaces?.find((candidate) => candidate.slug === slug);
+    const isAdmin = workspace?.role === "admin";
 
     return (
         <main className="flex-1 px-16 py-14 font-body text-ink">
@@ -61,12 +68,15 @@ export default function MembersPage() {
                                 <p className="w-22 shrink-0 text-[15px] capitalize">{member.role}</p>
 
                                 {/* admins get a menu on every row but their own */}
-                                <div className="w-10 shrink-0">
+                                <div className="-ml-4 w-10 shrink-0">
                                     {isAdmin && member.id !== user?.id && (
                                         <MemberMenu
                                             member={member}
                                             onRoleChange={(role) => {
                                                 changeRole({ userId: member.id, role });
+                                            }}
+                                            onRemove={() => {
+                                                setMemberToRemove(member);
                                             }}
                                         />
                                     )}
@@ -75,6 +85,17 @@ export default function MembersPage() {
                         );
                     })}
                 </ul>
+
+                {memberToRemove && workspace && (
+                    <RemoveMemberDialog
+                        member={memberToRemove}
+                        slug={slug}
+                        workspaceName={workspace.name}
+                        onClose={() => {
+                            setMemberToRemove(null);
+                        }}
+                    />
+                )}
             </div>
         </main>
     );
