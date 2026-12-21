@@ -2,6 +2,7 @@ import type { Member } from "@recept/shared";
 import { useState } from "react";
 import { useParams } from "react-router";
 import { useAuthMe } from "../../auth/hooks/useAuthMe";
+import InviteDialog from "../components/InviteDialog";
 import LeaveWorkspaceDialog from "../components/LeaveWorkspaceDialog";
 import MemberMenu from "../components/MemberMenu";
 import RemoveMemberDialog from "../components/RemoveMemberDialog";
@@ -23,15 +24,27 @@ export default function MembersPage() {
     const workspace = workspaces?.find((candidate) => candidate.slug === slug);
     const isAdmin = workspace?.role === "admin";
 
+    const [isInviteDialogOpen, setIsInviteDialogOpen] = useState(false);
     const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false);
     const isOnlyAdmin = isAdmin && members?.filter((member) => member.role === "admin").length === 1;
 
     return (
         <main className="flex-1 px-16 py-14 font-body text-ink">
             <div className="max-w-[760px]">
-                <h1 className="border-b border-border pb-10 font-heading text-[40px] leading-[48px] font-bold tracking-[-1px]">
-                    Members
-                </h1>
+                <div className="flex items-center justify-between border-b border-border pb-10">
+                    <h1 className="font-heading text-[40px] leading-[48px] font-bold tracking-[-1px]">Members</h1>
+                    {isAdmin && (
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setIsInviteDialogOpen(true);
+                            }}
+                            className="h-12 rounded-lg bg-ink px-6 text-base font-semibold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+                        >
+                            Invite people
+                        </button>
+                    )}
+                </div>
 
                 {isPending && <p className="mt-6 text-[15px] text-secondary">Loading...</p>}
                 {!isPending && !members && (
@@ -100,6 +113,17 @@ export default function MembersPage() {
                     >
                         Leave workspace
                     </button>
+                )}
+
+                {/* the pop-ups */}
+                {isInviteDialogOpen && workspace && (
+                    <InviteDialog
+                        slug={slug}
+                        workspaceName={workspace.name}
+                        onClose={() => {
+                            setIsInviteDialogOpen(false);
+                        }}
+                    />
                 )}
 
                 {isLeaveDialogOpen && workspace && (
