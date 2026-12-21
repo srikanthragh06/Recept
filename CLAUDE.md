@@ -30,6 +30,8 @@ A pnpm workspace with three packages: `backend` (Hono, Kysely, Postgres), `front
 
 **Requests:** the frontend calls `/api/...`, and the Vite proxy removes `/api` and forwards to the backend. Backend routes therefore have no `/api` prefix. The proxy exists only in development. In production, Compose will not run the backend and frontend together.
 
+**Frontend layout:** `src/router/` holds the route table and route guards. Everything else is grouped by feature in `src/features/<feature>/`, with `pages/` and `hooks/` inside.
+
 **Backend TypeScript** is run by Node directly in development (type stripping). So imports use `.ts` extensions, type imports use `import type`, and syntax that needs compiling (enums, parameter properties) is not allowed. `shared` is different: its imports use `.js` extensions.
 
 **Environment:** every backend variable is declared in `backend/src/env.ts` and read from the exported `env`, not from `process.env`.
@@ -38,11 +40,11 @@ A pnpm workspace with three packages: `backend` (Hono, Kysely, Postgres), `front
 
 **Auth** spans both sides. It is Google OAuth with PKCE, then our own session cookie:
 
-1. `frontend/src/auth/google.ts` saves `state` and `verifier` in `sessionStorage` and sends the browser to Google.
+1. `frontend/src/features/auth/google.ts` saves `state` and `verifier` in `sessionStorage` and sends the browser to Google.
 2. Google returns to the frontend route `/auth/google/callback`, which checks `state` and posts `code` and `verifier` to the backend.
 3. `backend/src/auth/routes.ts` trades the code for a profile, finds or creates the user (linked by verified email), and sets the `session` cookie. The database stores only the hash of the token.
 
-Protected backend routes use the `requireAuth` middleware, which puts `user` on the context. Protected pages go inside the `RequireAuth` route in `frontend/src/App.tsx`, and components read the user with `useAuthMe`.
+Protected backend routes use the `requireAuth` middleware, which puts `user` on the context. Protected pages go inside the `RequireAuth` route in `frontend/src/router/AppRoutes.tsx`, and components read the user with `useAuthMe`.
 
 ## Code style
 

@@ -1,4 +1,4 @@
-import { startGoogleLogin } from "./google";
+import { startGoogleLogin } from "../google";
 
 export default function LoginPage() {
     return (

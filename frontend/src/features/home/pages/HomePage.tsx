@@ -1,4 +1,4 @@
-import { useAuthMe } from "../auth/useAuthMe";
+import { useAuthMe } from "../../auth/hooks/useAuthMe";
 
 export default function HomePage() {
     const { data: user } = useAuthMe();

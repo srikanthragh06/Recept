@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link, Navigate, useSearchParams } from "react-router";
-import { finishGoogleLogin } from "./google";
+import { finishGoogleLogin } from "../google";
 
 export default function GoogleCallbackPage() {
     // Google puts these in the address when it sends the browser back

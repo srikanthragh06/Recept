@@ -1,5 +1,5 @@
 import { Navigate, Outlet } from "react-router";
-import { useAuthMe } from "./useAuthMe";
+import { useAuthMe } from "../features/auth/hooks/useAuthMe";
 
 export default function RequireAuth() {
     const { data: user, isPending, error } = useAuthMe();

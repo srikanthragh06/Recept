@@ -1,10 +1,10 @@
 import { Route, Routes } from "react-router";
-import GoogleCallbackPage from "./auth/GoogleCallbackPage";
-import LoginPage from "./auth/LoginPage";
-import RequireAuth from "./auth/RequireAuth";
-import HomePage from "./home/HomePage";
+import GoogleCallbackPage from "../features/auth/pages/GoogleCallbackPage";
+import LoginPage from "../features/auth/pages/LoginPage";
+import HomePage from "../features/home/pages/HomePage";
+import RequireAuth from "./RequireAuth";
 
-export default function App() {
+export default function AppRoutes() {
     return (
         <Routes>
             <Route path="/login" element={<LoginPage />} />
