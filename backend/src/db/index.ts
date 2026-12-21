@@ -1,7 +1,7 @@
 import { Kysely, PostgresDialect, sql } from "kysely";
 import pg from "pg";
 import { env } from "../env.ts";
-import type { Database } from "./types.ts";
+import type { Database } from "./schema.ts";
 
 const pool = new pg.Pool({ connectionString: env.DATABASE_URL });
 

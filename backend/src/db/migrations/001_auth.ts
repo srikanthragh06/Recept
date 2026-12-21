@@ -22,7 +22,7 @@ export async function up(db: Kysely<any>): Promise<void> {
     // one row per sign-in method of a user
     await db.schema
         .createTable("auth_accounts")
-        .addColumn("provider", "text", (col) => col.notNull())
+        .addColumn("provider", "text", (col) => col.notNull().check(sql`provider in ('google')`))
         .addColumn("provider_account_id", "text", (col) => col.notNull())
         .addColumn("user_id", "uuid", (col) => col.notNull().references("users.id").onDelete("cascade"))
         .addColumn("created_at", "timestamptz", (col) => col.notNull().defaultTo(sql`now()`))

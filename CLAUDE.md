@@ -36,7 +36,7 @@ A pnpm workspace with three packages: `backend` (Hono, Kysely, Postgres), `front
 
 **Environment:** every backend variable is declared in `backend/src/env.ts` and read from the exported `env`, not from `process.env`.
 
-**Database:** a schema change has three parts: a new migration in `backend/src/db/migrations/`, the table types in `backend/src/db/types.ts`, and `schema.md` (the `/update-schema` skill does the last one).
+**Database:** a schema change has three parts: a new migration in `backend/src/db/migrations/`, the table types in `backend/src/db/schema.ts`, and `schema.md` (the `/update-schema` skill does the last one).
 
 **Auth** spans both sides. It is Google OAuth with PKCE, then our own session cookie:
 
