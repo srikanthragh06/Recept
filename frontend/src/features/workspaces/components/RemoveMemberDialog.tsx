@@ -22,7 +22,7 @@ export default function RemoveMemberDialog({ member, slug, workspaceName, onClos
         <Dialog.Root open onOpenChange={onClose}>
             <Dialog.Portal>
                 <Dialog.Overlay className="fixed inset-0 bg-black/50" />
-                <Dialog.Content className="fixed top-1/2 left-1/2 w-110 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-8 font-body text-ink">
+                <Dialog.Content className="fixed top-1/2 left-1/2 max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2.5rem)] max-w-110 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-6 sm:p-8 font-body text-ink">
                     <Dialog.Title className="font-heading text-[28px] leading-8 font-bold tracking-[-0.5px]">
                         Remove {displayName}?
                     </Dialog.Title>
@@ -37,7 +37,7 @@ export default function RemoveMemberDialog({ member, slug, workspaceName, onClos
                         </p>
                     )}
 
-                    <div className="mt-6 flex justify-end gap-3">
+                    <div className="mt-6 flex flex-wrap justify-end gap-3">
                         <Dialog.Close className="h-12 rounded-lg border border-ink px-6 text-base font-semibold focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus">
                             Cancel
                         </Dialog.Close>

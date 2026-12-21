@@ -30,10 +30,10 @@ export default function MembersPage() {
     const isOnlyAdmin = isAdmin && members?.filter((member) => member.role === "admin").length === 1;
 
     return (
-        <main className="flex-1 px-16 py-14 font-body text-ink">
+        <main className="flex-1 px-5 py-8 font-body text-ink md:px-16 md:py-14">
             <div className="max-w-[760px]">
-                <div className="flex items-center justify-between border-b border-border pb-10">
-                    <h1 className="font-heading text-[40px] leading-[48px] font-bold tracking-[-1px]">Members</h1>
+                <div className="flex flex-col gap-5 border-b border-border pb-5 md:flex-row md:items-center md:justify-between md:pb-10">
+                    <h1 className="font-heading text-[32px] leading-[48px] font-bold tracking-[-1px] md:text-[40px]">Members</h1>
                     {isAdmin && (
                         <button
                             type="button"
@@ -65,7 +65,7 @@ export default function MembersPage() {
                         // Google does not always give a name
                         const displayName = member.name ?? member.email;
                         return (
-                            <li key={member.id} className="flex h-[69px] items-center gap-4 border-b border-border">
+                            <li key={member.id} className="flex items-center gap-4 border-b border-border py-4 md:h-[69px] md:py-0">
                                 {/* the Google photo, or initials if there is none */}
                                 {member.avatarUrl ? (
                                     <img src={member.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-10 shrink-0 rounded-full" />
@@ -81,9 +81,12 @@ export default function MembersPage() {
                                         {member.id === user?.id && <span className="font-normal text-muted"> (you)</span>}
                                     </p>
                                     <p className="truncate text-sm leading-[1.2] text-muted">{member.email}</p>
+                                    {/* on a phone the role goes under the email */}
+                                    <p className="text-sm leading-[1.4] capitalize md:hidden">{member.role}</p>
                                 </div>
 
-                                <p className="w-22 shrink-0 text-[15px] capitalize">{member.role}</p>
+                                {/* wider screens give it a column of its own */}
+                                <p className="hidden w-22 shrink-0 text-[15px] capitalize md:block">{member.role}</p>
 
                                 {/* admins get a menu on every row but their own */}
                                 <div className="-ml-4 w-10 shrink-0">

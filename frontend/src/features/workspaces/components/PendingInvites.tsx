@@ -40,15 +40,19 @@ export default function PendingInvites({ slug }: { slug: string }) {
             <ul className="mt-3">
                 {invites.map((invite) => {
                     return (
-                        <li key={invite.id} className="flex h-[65px] items-center gap-8 border-b border-border">
+                        <li key={invite.id} className="flex items-center gap-4 border-b border-border py-4 md:h-[65px] md:gap-8 md:py-0">
                             <div className="min-w-0 flex-1">
                                 <p className="truncate text-base leading-[1.2] font-semibold">
                                     {invite.label ?? "Invite link"}
                                 </p>
-                                <p className="text-sm leading-[1.2] text-muted">{expiryText(invite.expiresAt)}</p>
+                                <p className="text-sm leading-[1.4] text-muted">
+                                    {/* on a phone the role leads this line */}
+                                    <span className="capitalize md:hidden">{invite.role}. </span>
+                                    {expiryText(invite.expiresAt)}
+                                </p>
                             </div>
 
-                            <p className="w-14 shrink-0 text-[15px] capitalize">{invite.role}</p>
+                            <p className="hidden w-14 shrink-0 text-[15px] capitalize md:block">{invite.role}</p>
 
                             <button
                                 type="button"

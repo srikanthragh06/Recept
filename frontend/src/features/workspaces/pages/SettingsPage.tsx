@@ -25,9 +25,9 @@ export default function SettingsPage() {
     }
 
     return (
-        <main className="flex-1 px-16 pt-15 pb-14 font-body text-ink">
+        <main className="flex-1 px-5 py-8 font-body text-ink md:px-16 md:pt-15 md:pb-14">
             <div className="max-w-[520px]">
-                <h1 className="border-b border-border pb-9 font-heading text-[40px] leading-none font-bold tracking-[-1px]">
+                <h1 className="border-b border-border pb-5 font-heading text-[32px] leading-none font-bold tracking-[-1px] md:pb-9 md:text-[40px]">
                     Settings
                 </h1>
 

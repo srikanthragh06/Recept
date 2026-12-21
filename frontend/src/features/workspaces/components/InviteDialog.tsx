@@ -55,7 +55,7 @@ export default function InviteDialog({ slug, workspaceName, onClose }: InviteDia
                 <Dialog.Overlay className="fixed inset-0 bg-black/50" />
                 <Dialog.Content
                     aria-describedby={undefined}
-                    className="fixed top-1/2 left-1/2 w-110 -translate-x-1/2 -translate-y-1/2 rounded-xl bg-white p-8 font-body text-ink"
+                    className="fixed top-1/2 left-1/2 max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2.5rem)] max-w-110 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-6 sm:p-8 font-body text-ink"
                 >
                     {createdInvite ? (
                         <>
@@ -71,7 +71,7 @@ export default function InviteDialog({ slug, workspaceName, onClose }: InviteDia
                             <p className="mt-5 text-[15px] leading-[26px] text-secondary">
                                 Copy it now. You won't be able to see it again after closing this.
                             </p>
-                            <div className="mt-6 flex justify-end gap-3">
+                            <div className="mt-6 flex flex-wrap justify-end gap-3">
                                 <Dialog.Close className={buttonClass}>Done</Dialog.Close>
                                 <button type="button" onClick={copyLink} className={`${buttonClass} bg-ink text-white`}>
                                     {hasCopied ? "Copied" : "Copy link"}
@@ -125,7 +125,7 @@ export default function InviteDialog({ slug, workspaceName, onClose }: InviteDia
                                 </p>
                             )}
 
-                            <div className="mt-6 flex justify-end gap-3">
+                            <div className="mt-6 flex flex-wrap justify-end gap-3">
                                 <Dialog.Close className={buttonClass}>Cancel</Dialog.Close>
                                 <button type="submit" disabled={isCreating} className={`${buttonClass} bg-ink text-white`}>
                                     Create invite link
