@@ -57,7 +57,7 @@ export default function GoogleCallbackPage() {
     // progress line, message, and a way back if it failed
     return (
         <div className="flex min-h-dvh flex-col bg-white px-6 py-8 font-body text-ink sm:px-10">
-            <Logo className="text-[23px]" />
+            <Logo className="h-[30px]" />
 
             <main className="flex flex-1 items-center justify-center">
                 <div className="w-full max-w-[440px]" role={loginStatus === "failed" ? "alert" : "status"}>

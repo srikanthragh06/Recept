@@ -10,7 +10,7 @@ export default function LogoHeader() {
         <header className="flex items-center justify-between">
             {/* the logo leads back to a workspace, for people who already have one */}
             <Link to="/" className="rounded focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus">
-                <Logo className="text-[23px]" />
+                <Logo className="h-[30px]" />
             </Link>
             <button
                 type="button"

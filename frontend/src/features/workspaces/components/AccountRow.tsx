@@ -19,7 +19,7 @@ export default function AccountRow() {
     return (
         // Radix closes the menu on Escape or a click outside
         <DropdownMenu.Root>
-            <DropdownMenu.Trigger className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left focus-visible:outline-3 focus-visible:outline-focus data-[state=open]:bg-hover-on-dark">
+            <DropdownMenu.Trigger className="flex w-full items-center gap-2.5 rounded-lg p-2 text-left focus-visible:outline-3 focus-visible:outline-focus data-[state=open]:bg-sidebar-open">
                 {/* the Google photo, or initials if there is none */}
                 {user.avatarUrl ? (
                     <img src={user.avatarUrl} alt="" referrerPolicy="no-referrer" className="size-9 shrink-0 rounded-full" />
@@ -31,7 +31,7 @@ export default function AccountRow() {
                 {/* long names and emails are cut off */}
                 <span className="min-w-0 font-body leading-[1.2]">
                     <span className="block truncate text-[15px] font-semibold">{displayName}</span>
-                    <span className="block truncate text-[13px] text-on-dark-muted">{user.email}</span>
+                    <span className="block truncate text-[13px] text-muted">{user.email}</span>
                 </span>
             </DropdownMenu.Trigger>
 
@@ -40,7 +40,7 @@ export default function AccountRow() {
                 <DropdownMenu.Content
                     side="top"
                     sideOffset={16}
-                    className="w-48 rounded-lg bg-white p-1 font-body text-ink shadow-xl"
+                    className="w-48 rounded-lg border border-border bg-white p-1 font-body text-ink shadow-xl"
                 >
                     <DropdownMenu.Item
                         onSelect={() => {

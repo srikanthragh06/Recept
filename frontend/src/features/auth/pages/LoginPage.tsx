@@ -8,7 +8,7 @@ export default function LoginPage() {
         <div className="flex min-h-dvh font-body text-ink">
             {/* left: the login form */}
             <main className="flex flex-1 flex-col justify-between bg-white px-6 py-8 lg:px-[8%] lg:py-12">
-                <Logo className="text-[26px]" />
+                <Logo className="h-[34px]" />
 
                 <div className="mx-auto w-full max-w-[400px] py-10 lg:mx-0">
                     <h1 className="font-heading text-[56px] leading-none font-bold tracking-[-2px] lg:text-[72px] lg:tracking-[-2.5px]">

@@ -17,7 +17,7 @@ export default function PhoneMenu({ workspace }: { workspace: Workspace }) {
     }, [visitKey]);
 
     return (
-        <header className="flex h-15 items-center gap-2 bg-ink px-3.5 font-body text-white md:hidden">
+        <header className="flex h-15 items-center gap-2 bg-hover px-3.5 font-body text-ink md:hidden">
             {/* Radix closes the menu on Escape or a tap outside */}
             <Dialog.Root open={isOpen} onOpenChange={setIsOpen}>
                 <Dialog.Trigger
@@ -31,7 +31,7 @@ export default function PhoneMenu({ workspace }: { workspace: Workspace }) {
                     <Dialog.Overlay className="fixed inset-0 bg-black/50" />
                     <Dialog.Content
                         aria-describedby={undefined}
-                        className="fixed inset-y-0 left-0 flex w-76 max-w-[85vw] flex-col overflow-y-auto bg-ink px-6 pt-8 pb-6 font-body text-white motion-safe:animate-slide-in"
+                        className="fixed inset-y-0 left-0 flex w-76 max-w-[85vw] flex-col overflow-y-auto bg-hover px-6 pt-8 pb-6 font-body text-ink motion-safe:animate-slide-in"
                     >
                         {/* read out by screen readers only */}
                         <Dialog.Title className="sr-only">Menu</Dialog.Title>
@@ -50,7 +50,7 @@ export default function PhoneMenu({ workspace }: { workspace: Workspace }) {
             <span className="min-w-0 flex-1 truncate text-[17px] font-semibold">{workspace.name}</span>
 
             <Link to="/" aria-label="Recept home" className="shrink-0">
-                <img src="/logos/recept-mascot-for-dark.svg" alt="" width={40} height={30} />
+                <img src="/logos/recept-mascot.svg" alt="" width={40} height={30} />
             </Link>
         </header>
     );
