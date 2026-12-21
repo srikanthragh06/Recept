@@ -12,6 +12,8 @@ export function useRemoveMember(slug: string) {
         },
         // load the list again, without the removed person
         onSuccess: () => {
+            // the server also revoked the links they made
+            queryClient.invalidateQueries({ queryKey: ["invites", slug] });
             return queryClient.invalidateQueries({ queryKey: ["members", slug] });
         },
     });

@@ -5,6 +5,7 @@ import { useAuthMe } from "../../auth/hooks/useAuthMe";
 import InviteDialog from "../components/InviteDialog";
 import LeaveWorkspaceDialog from "../components/LeaveWorkspaceDialog";
 import MemberMenu from "../components/MemberMenu";
+import PendingInvites from "../components/PendingInvites";
 import RemoveMemberDialog from "../components/RemoveMemberDialog";
 import { useChangeMemberRole } from "../hooks/useChangeMemberRole";
 import { useMembers } from "../hooks/useMembers";
@@ -102,6 +103,8 @@ export default function MembersPage() {
                         );
                     })}
                 </ul>
+
+                {isAdmin && <PendingInvites slug={slug} />}
 
                 {members && (
                     <button

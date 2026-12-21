@@ -17,6 +17,8 @@ export function useChangeMemberRole(slug: string) {
         },
         // load the list again, so the row shows the new role
         onSuccess: () => {
+            // making someone a member also revokes the links they made
+            queryClient.invalidateQueries({ queryKey: ["invites", slug] });
             return queryClient.invalidateQueries({ queryKey: ["members", slug] });
         },
     });
