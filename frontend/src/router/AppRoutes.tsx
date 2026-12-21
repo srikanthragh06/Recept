@@ -3,7 +3,9 @@ import GoogleCallbackPage from "../features/auth/pages/GoogleCallbackPage";
 import LoginPage from "../features/auth/pages/LoginPage";
 import HomePage from "../features/home/pages/HomePage";
 import WorkspaceLayout from "../features/workspaces/components/WorkspaceLayout";
+import MembersPage from "../features/workspaces/pages/MembersPage";
 import NewWorkspacePage from "../features/workspaces/pages/NewWorkspacePage";
+import SettingsPage from "../features/workspaces/pages/SettingsPage";
 import WorkspaceRedirectPage from "../features/workspaces/pages/WorkspaceRedirectPage";
 import RequireAuth from "./RequireAuth";
 
@@ -22,6 +24,8 @@ export default function AppRoutes() {
                 <Route path="/new" element={<NewWorkspacePage />} />
                 <Route path="/w/:slug" element={<WorkspaceLayout />}>
                     <Route index element={<HomePage />} />
+                    <Route path="members" element={<MembersPage />} />
+                    <Route path="settings" element={<SettingsPage />} />
                 </Route>
             </Route>
         </Routes>

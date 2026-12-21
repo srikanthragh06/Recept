@@ -11,6 +11,12 @@ export default function Sidebar({ slug }: { slug: string }) {
             <Link to={`/w/${slug}`} className="mt-6 block font-semibold">
                 Home
             </Link>
+            <Link to={`/w/${slug}/members`} className="mt-4 block font-semibold">
+                Members
+            </Link>
+            <Link to={`/w/${slug}/settings`} className="mt-4 block font-semibold">
+                Settings
+            </Link>
         </aside>
     );
 }
