@@ -27,6 +27,15 @@
     --font-heading: "Bricolage Grotesque", sans-serif;
     --font-body: "Figtree", sans-serif;
 
+    /* the phone menu sliding in from the left */
+    --animate-slide-in: slide-in 0.2s ease-out;
+
+    @keyframes slide-in {
+        from {
+            translate: -100% 0;
+        }
+    }
+
     /* the moving segment on the loading bar */
     --animate-progress-slide: progress-slide 1.3s ease-in-out infinite;
 

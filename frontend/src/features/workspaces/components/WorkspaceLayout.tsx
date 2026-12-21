@@ -3,6 +3,7 @@ import { Outlet, useParams } from "react-router";
 import CenteredMessage from "../../../components/CenteredMessage";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { saveLastWorkspaceSlug } from "../lastWorkspace";
+import PhoneMenu from "./PhoneMenu";
 import Sidebar from "./Sidebar";
 import WorkspaceLoading from "./WorkspaceLoading";
 import WorkspaceNotFound from "./WorkspaceNotFound";
@@ -34,7 +35,9 @@ export default function WorkspaceLayout() {
     }
 
     return (
-        <div className="flex min-h-dvh">
+        // on a phone the bar sits above the page; wider screens have the sidebar beside it
+        <div className="flex min-h-dvh flex-col md:flex-row">
+            <PhoneMenu workspace={workspace} />
             <Sidebar workspace={workspace} />
             {/* the current page goes here */}
             <Outlet />
