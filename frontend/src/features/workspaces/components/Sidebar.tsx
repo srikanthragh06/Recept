@@ -2,6 +2,7 @@ import type { Workspace } from "@recept/shared";
 import { Link, NavLink } from "react-router";
 import Logo from "../../../components/Logo";
 import AccountRow from "./AccountRow";
+import WorkspaceSwitcher from "./WorkspaceSwitcher";
 
 // NavLink knows which page is open; that link is white with black text
 function linkClass({ isActive }: { isActive: boolean }) {
@@ -19,10 +20,8 @@ export default function Sidebar({ workspace }: { workspace: Workspace }) {
                 <Logo className="text-[23px]" onDark />
             </Link>
 
-            {/* the current workspace and your role in it */}
-            <div className="mt-7 rounded-lg border border-divider-on-dark px-3 py-2 leading-[1.2]">
-                <p className="truncate text-base font-semibold">{workspace.name}</p>
-                <p className="text-[13px] text-on-dark-muted capitalize">{workspace.role}</p>
+            <div className="mt-7">
+                <WorkspaceSwitcher workspace={workspace} />
             </div>
 
             <nav className="mt-7 flex flex-col gap-1">
