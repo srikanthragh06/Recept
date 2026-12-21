@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { Outlet, useParams } from "react-router";
+import { Outlet, useLocation, useParams } from "react-router";
 import CenteredMessage from "../../../components/CenteredMessage";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { saveLastWorkspaceSlug } from "../lastWorkspace";
@@ -11,7 +11,15 @@ import WorkspaceNotFound from "./WorkspaceNotFound";
 // wraps every /w/:slug page
 export default function WorkspaceLayout() {
     const { slug } = useParams();
-    const { data: workspaces, isPending, isFetching } = useWorkspaces();
+    const { data: workspaces, isPending, isFetching, refetch } = useWorkspaces();
+    // changes on every page change
+    const { key: visitKey } = useLocation();
+
+    // get a fresh list on each page, in case you have been removed
+    useEffect(() => {
+        // if a fetch is already running, wait for that one
+        refetch({ cancelRefetch: false });
+    }, [visitKey, refetch]);
 
     // the one in the address, if it is yours
     const workspace = workspaces?.find((candidate) => candidate.slug === slug);
