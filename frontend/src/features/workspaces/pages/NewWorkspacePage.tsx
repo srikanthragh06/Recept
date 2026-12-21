@@ -50,6 +50,10 @@ export default function NewWorkspacePage() {
                             }}
                             placeholder="Smile Dental"
                             maxLength={100}
+                            // the browser asks for a name if it is empty or only spaces
+                            required
+                            pattern=".*\S.*"
+                            title="Enter a workspace name"
                             autoComplete="organization"
                             className="mt-1.5 h-12 w-full rounded-lg border border-dashed-on-dark px-3.5 text-[17px] focus:border-ink focus:outline-1 focus:outline-ink"
                         />
@@ -62,8 +66,8 @@ export default function NewWorkspacePage() {
 
                         <button
                             type="submit"
-                            disabled={isCreating || name.trim() === ""}
-                            className="mt-5 flex h-13 w-full cursor-pointer items-center justify-center rounded-lg bg-ink text-[17px] font-semibold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus disabled:cursor-default"
+                            disabled={isCreating}
+                            className="mt-5 flex h-13 w-full items-center justify-center rounded-lg bg-ink text-[17px] font-semibold text-white focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
                         >
                             Create workspace
                         </button>

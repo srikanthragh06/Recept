@@ -20,7 +20,7 @@ export default function LoginPage() {
                     <button
                         type="button"
                         onClick={startGoogleLogin}
-                        className="mt-9 flex h-14 w-full cursor-pointer items-center justify-center gap-3 rounded-lg border-[1.5px] border-ink text-[17px] font-semibold hover:bg-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+                        className="mt-9 flex h-14 w-full items-center justify-center gap-3 rounded-lg border-[1.5px] border-ink text-[17px] font-semibold hover:bg-hover focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
                     >
                         <FcGoogle className="size-5" aria-hidden />
                         Continue with Google

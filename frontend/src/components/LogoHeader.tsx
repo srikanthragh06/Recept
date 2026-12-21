@@ -17,7 +17,7 @@ export default function LogoHeader() {
                 onClick={() => {
                     logout();
                 }}
-                className="cursor-pointer text-[15px] font-semibold underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+                className="text-[15px] font-semibold underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
             >
                 Log out
             </button>

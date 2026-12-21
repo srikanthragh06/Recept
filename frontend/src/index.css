@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Tailwind gives buttons the arrow cursor, so put the pointer back */
+@layer base {
+    button:not(:disabled) {
+        cursor: pointer;
+    }
+}
+
 /* colours, fonts and animations from DESIGN.md */
 @theme {
     --color-ink: #17171a;
