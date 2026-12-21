@@ -33,7 +33,7 @@ export default function MemberMenu({ member, onRoleChange, onRemove }: MemberMen
                         }}
                         className="flex h-11 cursor-pointer items-center rounded-lg px-3 text-[15px] font-semibold outline-none data-highlighted:bg-hover"
                     >
-                        Make {otherRole}
+                        {otherRole === "admin" ? "Promote to admin" : "Demote to member"}
                     </DropdownMenu.Item>
                     <DropdownMenu.Item
                         onSelect={onRemove}

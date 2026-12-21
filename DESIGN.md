@@ -150,7 +150,7 @@ Admin or Member. The role belongs to the membership (user + workspace), not the 
 - Sidebar (`--hover` grey, black text): logo, workspace switcher, Home, Members, Settings (admins only), account row. Active item is black with white text. Switcher border and divider use `--sidebar-line`, secondary text `--text-muted`, open account row `#E4E4E8`. Menus that open over it are white with a 1px `--border`.
 - Settings (`/w/:slug/settings`, admins only): workspace name field and "Save name". Renaming does not change the slug, so links keep working. Trim the name and don't allow it empty.
 - Members page: max width 760px, rows separated by `--border`. Members see no invite button, row menus or pending invites. You can't act on your own row; use "Leave workspace".
-- Member menu: "Make admin" or "Make member", and "Remove from workspace".
+- Member menu: "Promote to admin" or "Demote to member", and "Remove from workspace".
 - Dialogs: 440px, 12px radius, 32px padding, backdrop `rgba(23,23,26,0.55)`.
 - Destructive buttons and links: `#B42318`.
 
