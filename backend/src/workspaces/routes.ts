@@ -5,6 +5,7 @@ import {
     type Workspace,
 } from "@recept/shared";
 import { Hono } from "hono";
+import { sql } from "kysely";
 import { z } from "zod";
 import { requireAuth } from "../auth/middleware.ts";
 import { db } from "../db/index.ts";
@@ -220,13 +221,13 @@ workspaceRouter.delete("/:slug/members/:userId", requireAuth, requireRole("admin
             return "forbidden";
         }
 
-        // mark them as removed
-        // update memberships set removed_at = ?
+        // mark them as removed, on the database clock that also dates invites
+        // update memberships set removed_at = clock_timestamp()
         // where workspace_id = ? and user_id = ? and removed_at is null
         // returning user_id
         const removedMember = await trx
             .updateTable("memberships")
-            .set({ removed_at: new Date() })
+            .set({ removed_at: sql<Date>`clock_timestamp()` })
             .where("workspace_id", "=", workspaceId)
             .where("user_id", "=", memberId)
             .where("removed_at", "is", null)
@@ -284,11 +285,11 @@ workspaceRouter.post("/:slug/leave", requireAuth, requireRole("member"), async (
         }
 
         // mark them as gone
-        // update memberships set removed_at = ?
+        // update memberships set removed_at = clock_timestamp()
         // where workspace_id = ? and user_id = ?
         await trx
             .updateTable("memberships")
-            .set({ removed_at: new Date() })
+            .set({ removed_at: sql<Date>`clock_timestamp()` })
             .where("workspace_id", "=", workspaceId)
             .where("user_id", "=", userId)
             .execute();

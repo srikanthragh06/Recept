@@ -11,7 +11,8 @@ import { db } from "../db/index.ts";
 import { validateJson } from "../lib/validate.ts";
 import { lockWorkspaceAndGetRole } from "../workspaces/lock.ts";
 import { requireRole } from "../workspaces/middleware.ts";
-import { createInviteToken, hashInviteToken, INVITE_SECONDS } from "./token.ts";
+import { wasRemovedAfterInvite } from "./revoke.ts";
+import { createInviteToken,hashInviteToken, INVITE_SECONDS } from "./token.ts";
 
 const INVALID_INVITE = { message: "This invite link is not valid" };
 
@@ -185,6 +186,11 @@ inviteRouter.get("/:token", requireAuth, async (c) => {
         return c.json(INVALID_INVITE, 404);
     }
 
+    // so does a link from before they were removed
+    if (await wasRemovedAfterInvite(db, hashInviteToken(c.req.param("token")), c.get("user").id)) {
+        return c.json(INVALID_INVITE, 404);
+    }
+
     // show what they would be joining
     return c.json<InvitePreview>({
         joined: false,
@@ -225,6 +231,11 @@ inviteRouter.post("/:token/accept", requireAuth, async (c) => {
         );
         if (currentRole) {
             return invitedWorkspace.slug;
+        }
+
+        // removed since the link was made, so it doesn't let them back in
+        if (await wasRemovedAfterInvite(trx, tokenHash, userId)) {
+            return undefined;
         }
 
         // use up the invite; only one request can win this
