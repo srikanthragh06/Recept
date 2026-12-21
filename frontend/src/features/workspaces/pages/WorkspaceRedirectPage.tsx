@@ -1,4 +1,5 @@
 import { Navigate } from "react-router";
+import WorkspaceLoading from "../components/WorkspaceLoading";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { getLastWorkspaceSlug } from "../lastWorkspace";
 
@@ -8,7 +9,7 @@ export default function WorkspaceRedirectPage() {
 
     // wait for a fresh list, so a just created workspace is in it
     if (isPending || isFetching) {
-        return <p>Loading...</p>;
+        return <WorkspaceLoading />;
     }
     if (error) {
         return <p>Could not reach the server</p>;

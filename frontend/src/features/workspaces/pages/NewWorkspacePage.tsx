@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from "react";
-import { Link, useNavigate } from "react-router";
-import Logo from "../../../components/Logo";
-import { useLogout } from "../../auth/hooks/useLogout";
+import { useNavigate } from "react-router";
+import LogoHeader from "../../../components/LogoHeader";
 import { useCreateWorkspace } from "../hooks/useCreateWorkspace";
 import { saveLastWorkspaceSlug } from "../lastWorkspace";
 
@@ -9,7 +8,6 @@ export default function NewWorkspacePage() {
     const [name, setName] = useState("");
     const navigate = useNavigate();
     const { mutate: createWorkspace, isPending: isCreating, isError: hasCreateFailed } = useCreateWorkspace();
-    const { mutate: logout } = useLogout();
 
     function handleSubmit(event: FormEvent) {
         event.preventDefault();
@@ -28,21 +26,7 @@ export default function NewWorkspacePage() {
 
     return (
         <div className="flex min-h-dvh flex-col bg-white px-6 py-8 font-body text-ink sm:px-10">
-            {/* the logo leads back to a workspace, for people who already have one */}
-            <header className="flex items-center justify-between">
-                <Link to="/" className="rounded focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus">
-                    <Logo className="text-[23px]" />
-                </Link>
-                <button
-                    type="button"
-                    onClick={() => {
-                        logout();
-                    }}
-                    className="cursor-pointer text-[15px] font-semibold underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
-                >
-                    Log out
-                </button>
-            </header>
+            <LogoHeader />
 
             <main className="flex flex-1 items-center justify-center py-10">
                 <div className="w-full max-w-[440px]">
@@ -67,7 +51,7 @@ export default function NewWorkspacePage() {
                             placeholder="Smile Dental"
                             maxLength={100}
                             autoComplete="organization"
-                            className="mt-1.5 h-12 w-full rounded-lg border border-dashed-on-dark px-3.5 text-[17px] focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+                            className="mt-1.5 h-12 w-full rounded-lg border border-dashed-on-dark px-3.5 text-[17px] focus:border-ink focus:outline-1 focus:outline-ink"
                         />
 
                         {hasCreateFailed && (
