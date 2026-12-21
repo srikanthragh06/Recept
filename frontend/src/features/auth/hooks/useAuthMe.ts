@@ -15,5 +15,6 @@ async function fetchAuthMe() {
 
 // the logged-in user, cached and shared by every component
 export function useAuthMe() {
-    return useQuery({ queryKey: ["me"], queryFn: fetchAuthMe });
+    // use the cached answer for five minutes before asking the backend again
+    return useQuery({ queryKey: ["me"], queryFn: fetchAuthMe, staleTime: 5 * 60 * 1000 });
 }
