@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { userSchema } from "./auth.js";
 
 export const workspaceRoleSchema = z.enum(["admin", "member"]);
 
@@ -25,6 +26,18 @@ export const workspaceSchema = z.object({
     role: workspaceRoleSchema,
 });
 
+// what the frontend sends to change a member's role
+export const memberRoleSchema = z.object({
+    role: workspaceRoleSchema,
+});
+
+// one member of a workspace, as GET /workspaces/:slug/members returns it
+export const memberSchema = userSchema.extend({
+    role: workspaceRoleSchema,
+});
+
+export type MemberRoleInput = z.infer<typeof memberRoleSchema>;
+export type Member = z.infer<typeof memberSchema>;
 export type WorkspaceRole = z.infer<typeof workspaceRoleSchema>;
 export type WorkspaceNameInput = z.infer<typeof workspaceNameSchema>;
 export type Workspace = z.infer<typeof workspaceSchema>;

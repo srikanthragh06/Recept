@@ -1,8 +1,15 @@
-import { workspaceNameSchema, type Workspace } from "@recept/shared";
+import {
+    memberRoleSchema,
+    workspaceNameSchema,
+    type Member,
+    type Workspace,
+} from "@recept/shared";
 import { Hono } from "hono";
+import { z } from "zod";
 import { requireAuth } from "../auth/middleware.ts";
 import { db } from "../db/index.ts";
 import { validateJson } from "../lib/validate.ts";
+import { lockWorkspaceAndGetRole } from "./helpers.ts";
 import { requireRole } from "./middleware.ts";
 import { slugFromName, slugWithSuffix } from "./slug.ts";
 
@@ -94,3 +101,185 @@ workspaceRouter.patch(
         return c.body(null, 204);
     },
 );
+
+// the current members of a workspace, oldest first
+workspaceRouter.get("/:slug/members", requireAuth, requireRole("member"), async (c) => {
+    // find everyone still in this workspace
+    // select users.id, users.email, users.name, users.avatar_url as avatarUrl, memberships.role
+    // from memberships
+    // inner join users on users.id = memberships.user_id
+    // where memberships.workspace_id = ? and memberships.removed_at is null
+    // order by memberships.created_at
+    const members = await db
+        .selectFrom("memberships")
+        .innerJoin("users", "users.id", "memberships.user_id")
+        .select([
+            "users.id",
+            "users.email",
+            "users.name",
+            "users.avatar_url as avatarUrl",
+            "memberships.role",
+        ])
+        .where("memberships.workspace_id", "=", c.get("membership").workspaceId)
+        .where("memberships.removed_at", "is", null)
+        .orderBy("memberships.created_at")
+        .execute();
+    return c.json<Member[]>(members);
+});
+
+// changes another member's role
+workspaceRouter.patch(
+    "/:slug/members/:userId",
+    requireAuth,
+    requireRole("admin"),
+    validateJson(memberRoleSchema),
+    async (c) => {
+        const { role } = c.req.valid("json");
+        const { workspaceId } = c.get("membership");
+        const callerId = c.get("user").id;
+
+        // lower case, so an admin's own id can't slip past the check below
+        const memberId = c.req.param("userId").toLowerCase();
+
+        // anything that isn't an id matches nobody
+        if (!z.uuid().safeParse(memberId).success) {
+            return c.json({ message: "Member not found" }, 404);
+        }
+
+        // admins can't change themselves, so one admin always remains
+        if (memberId === callerId) {
+            return c.json({ message: "You can't change your own membership" }, 400);
+        }
+
+        const outcome = await db.transaction().execute(async (trx) => {
+            // the caller must still be an admin
+            const callerRole = await lockWorkspaceAndGetRole(trx, workspaceId, callerId);
+            if (callerRole !== "admin") {
+                return "forbidden";
+            }
+
+            // save the new role
+            // update memberships set role = ?
+            // where workspace_id = ? and user_id = ? and removed_at is null
+            // returning user_id
+            const changedMember = await trx
+                .updateTable("memberships")
+                .set({ role })
+                .where("workspace_id", "=", workspaceId)
+                .where("user_id", "=", memberId)
+                .where("removed_at", "is", null)
+                .returning("user_id")
+                .executeTakeFirst();
+            return changedMember ? "done" : "notFound";
+        });
+
+        if (outcome === "forbidden") {
+            return c.json({ message: "You don't have access to do this" }, 403);
+        }
+        if (outcome === "notFound") {
+            return c.json({ message: "Member not found" }, 404);
+        }
+        return c.body(null, 204);
+    },
+);
+
+// removes another member; their row stays
+workspaceRouter.delete("/:slug/members/:userId", requireAuth, requireRole("admin"), async (c) => {
+    const { workspaceId } = c.get("membership");
+    const callerId = c.get("user").id;
+
+    // lower case, so an admin's own id can't slip past the check below
+    const memberId = c.req.param("userId").toLowerCase();
+
+    // anything that isn't an id matches nobody
+    if (!z.uuid().safeParse(memberId).success) {
+        return c.json({ message: "Member not found" }, 404);
+    }
+
+    // admins leave with /leave instead
+    if (memberId === callerId) {
+        return c.json({ message: "You can't change your own membership" }, 400);
+    }
+
+    const outcome = await db.transaction().execute(async (trx) => {
+        // the caller must still be an admin
+        const callerRole = await lockWorkspaceAndGetRole(trx, workspaceId, callerId);
+        if (callerRole !== "admin") {
+            return "forbidden";
+        }
+
+        // mark them as removed
+        // update memberships set removed_at = ?
+        // where workspace_id = ? and user_id = ? and removed_at is null
+        // returning user_id
+        const removedMember = await trx
+            .updateTable("memberships")
+            .set({ removed_at: new Date() })
+            .where("workspace_id", "=", workspaceId)
+            .where("user_id", "=", memberId)
+            .where("removed_at", "is", null)
+            .returning("user_id")
+            .executeTakeFirst();
+        return removedMember ? "done" : "notFound";
+    });
+
+    if (outcome === "forbidden") {
+        return c.json({ message: "You don't have access to do this" }, 403);
+    }
+    if (outcome === "notFound") {
+        return c.json({ message: "Member not found" }, 404);
+    }
+    return c.body(null, 204);
+});
+
+// the logged-in user leaves; their row stays
+workspaceRouter.post("/:slug/leave", requireAuth, requireRole("member"), async (c) => {
+    const { workspaceId } = c.get("membership");
+    const userId = c.get("user").id;
+
+    const outcome = await db.transaction().execute(async (trx) => {
+        // they may have been removed while waiting
+        const role = await lockWorkspaceAndGetRole(trx, workspaceId, userId);
+        if (!role) {
+            return "notFound";
+        }
+
+        // an admin can only leave if there is another one
+        if (role === "admin") {
+            // select user_id from memberships
+            // where workspace_id = ? and user_id != ? and role = 'admin' and removed_at is null
+            // limit 1
+            const otherAdmin = await trx
+                .selectFrom("memberships")
+                .select("user_id")
+                .where("workspace_id", "=", workspaceId)
+                .where("user_id", "!=", userId)
+                .where("role", "=", "admin")
+                .where("removed_at", "is", null)
+                .limit(1)
+                .executeTakeFirst();
+            if (!otherAdmin) {
+                return "onlyAdmin";
+            }
+        }
+
+        // mark them as gone
+        // update memberships set removed_at = ?
+        // where workspace_id = ? and user_id = ?
+        await trx
+            .updateTable("memberships")
+            .set({ removed_at: new Date() })
+            .where("workspace_id", "=", workspaceId)
+            .where("user_id", "=", userId)
+            .execute();
+        return "done";
+    });
+
+    if (outcome === "notFound") {
+        return c.json({ message: "Workspace not found" }, 404);
+    }
+    if (outcome === "onlyAdmin") {
+        return c.json({ message: "Make someone else an admin before you leave" }, 409);
+    }
+    return c.body(null, 204);
+});
