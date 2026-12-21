@@ -1,4 +1,5 @@
 import { Navigate, Outlet } from "react-router";
+import CenteredMessage from "../components/CenteredMessage";
 import { useAuthMe } from "../features/auth/hooks/useAuthMe";
 
 export default function RequireAuth() {
@@ -6,10 +7,10 @@ export default function RequireAuth() {
 
     // wait until the backend says who this is
     if (isPending) {
-        return <p>Loading...</p>;
+        return <CenteredMessage text="Loading..." />;
     }
     if (error) {
-        return <p>Could not reach the server</p>;
+        return <CenteredMessage text="Could not reach the server" />;
     }
 
     // nobody is logged in

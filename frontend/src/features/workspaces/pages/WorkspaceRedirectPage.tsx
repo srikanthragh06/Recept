@@ -1,4 +1,5 @@
 import { Navigate } from "react-router";
+import CenteredMessage from "../../../components/CenteredMessage";
 import WorkspaceLoading from "../components/WorkspaceLoading";
 import { useWorkspaces } from "../hooks/useWorkspaces";
 import { getLastWorkspaceSlug } from "../lastWorkspace";
@@ -12,7 +13,7 @@ export default function WorkspaceRedirectPage() {
         return <WorkspaceLoading />;
     }
     if (error) {
-        return <p>Could not reach the server</p>;
+        return <CenteredMessage text="Could not reach the server" />;
     }
 
     // the last used one if it is still theirs, otherwise the earliest joined
