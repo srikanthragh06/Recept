@@ -2,17 +2,7 @@ import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { LuLogOut } from "react-icons/lu";
 import { useAuthMe } from "../../auth/hooks/useAuthMe";
 import { useLogout } from "../../auth/hooks/useLogout";
-
-// the first letters of the first two words, such as "AR"
-function initialsOf(name: string) {
-    const firstTwoWords = name.trim().split(/\s+/).slice(0, 2);
-    return firstTwoWords
-        .map((word) => {
-            return word[0];
-        })
-        .join("")
-        .toUpperCase();
-}
+import { initialsOf } from "../initialsOf";
 
 // who is logged in; clicking opens a menu with "Log out"
 export default function AccountRow() {
