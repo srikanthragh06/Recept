@@ -4,7 +4,7 @@ export async function up(db: Kysely<any>): Promise<void> {
     // one row per person
     await db.schema
         .createTable("users")
-        .addColumn("id", "uuid", (col) => col.primaryKey().defaultTo(sql`gen_random_uuid()`))
+        .addColumn("id", "uuid", (col) => col.primaryKey().defaultTo(sql`uuidv7()`))
         .addColumn("email", "text", (col) => col.notNull())
         .addColumn("name", "text")
         .addColumn("avatar_url", "text")

@@ -6,7 +6,7 @@
 
 | Column     | Type        | Constraints                              |
 | ---------- | ----------- | ---------------------------------------- |
-| id         | uuid        | primary key, default `gen_random_uuid()` |
+| id         | uuid        | primary key, default `uuidv7()`          |
 | email      | text        | not null                                 |
 | name       | text        | nullable                                 |
 | avatar_url | text        | nullable                                 |

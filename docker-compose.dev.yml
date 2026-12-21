@@ -1,13 +1,14 @@
 services:
     postgres:
-        image: postgres:17
+        image: postgres:18
         restart: unless-stopped
         env_file:
             - .env.dev
         ports:
             - "127.0.0.1:5432:5432"
         volumes:
-            - postgres_data:/var/lib/postgresql/data
+            # 18 keeps its data in a version folder under this path
+            - postgres18_data:/var/lib/postgresql
         healthcheck:
             test:
                 ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
@@ -54,4 +55,4 @@ services:
             - ./shared/src:/app/shared/src
 
 volumes:
-    postgres_data:
+    postgres18_data:
