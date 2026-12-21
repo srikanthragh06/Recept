@@ -21,11 +21,11 @@ https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,60
     --text-secondary: #4a4a52;
     --text-muted: #5f5f68;
     --text-on-dark-muted: #c9c9d1;
-    --divider-on-dark: #45454d;
     --dashed-on-dark: #8a8a93;
     --border: #dddde3;
     --track: #e8e8ec;
-    --hover: #f3f3f5;
+    --hover: #f3f3f5; /* hover, sidebar, phone top bar, app icon */
+    --sidebar-line: #c9c9d1;
     --focus: #e0520f;
     --error: #b42318; /* errors only */
 }
@@ -61,7 +61,7 @@ Use sentence case. No all-caps labels.
     - Agent: right, tangerine, radius `18px 4px 18px 18px`.
     - Speaker name above each: 13px / 600, `--text-on-dark-muted`, 6px gap.
 - **Handoff note:** centred pill, 1.5px dashed `--dashed-on-dark`, 14px.
-- **Logo:** use the supplied SVGs; don't redraw them. 48x36 on Login, about the same elsewhere. Use the `for-dark` version on black.
+- **Logo:** use the supplied SVGs; don't redraw them. 48x36 on Login, about the same elsewhere. Always on a light background, with a black headset and desk; never put it on black. App icon and favicon: `--hover` grey (`#F3F3F5`) rounded square, black headset.
 
 ## Screens
 
@@ -100,7 +100,7 @@ White page, padding `32px 40px`, logo top left, content centred in a 440px colum
 
 Placeholder page; much more will be built here.
 
-- Black sidebar (240px basis): logo and wordmark at top; "Logged in as [email]" at the bottom above a `--divider-on-dark` line.
+- Light grey (`--hover`) sidebar (240px basis): logo and wordmark at top; the account row at the bottom under a `--sidebar-line` line.
 - Main, padding `56px 64px`: "Home", a `--border` divider, "No conversations yet", "Messages and calls will show up here once a channel is connected."
 
 ## Phones (under 768px)
@@ -143,17 +143,25 @@ Admin or Member. The role belongs to the membership (user + workspace), not the 
 
 - Workspace slug in the URL: `/w/:slug/...`. Invite: `/invite/:token`.
 - After login, open the last used workspace. No workspaces: "Name your workspace".
-- Removed while inside a workspace: on the next request, go to another workspace (or create) and say "You no longer have access to <name>."
+- A workspace that doesn't exist, or that you are not a member of (including after being removed): show "This workspace doesn't exist", "Check the address, or go back to your workspaces." and a "Go to Recept" button that goes to `/`, under the logo and "Log out".
 
 ### UI
 
-- Sidebar (black): logo, workspace switcher, Home, Members, Settings (admins only), account row. Active item is white with black text.
+- Sidebar (`--hover` grey, black text): logo, workspace switcher, Home, Members, Settings (admins only), account row. Active item is black with white text. Switcher border and divider use `--sidebar-line`, secondary text `--text-muted`, open account row `#E4E4E8`. Menus that open over it are white with a 1px `--border`.
 - Settings (`/w/:slug/settings`, admins only): workspace name field and "Save name". Renaming does not change the slug, so links keep working. Trim the name and don't allow it empty.
 - Members page: max width 760px, rows separated by `--border`. Members see no invite button, row menus or pending invites. You can't act on your own row; use "Leave workspace".
 - Member menu: "Make admin" or "Make member", and "Remove from workspace".
 - Dialogs: 440px, 12px radius, 32px padding, backdrop `rgba(23,23,26,0.55)`.
 - Destructive buttons and links: `#B42318`.
-- Phones: not designed. Stack the sidebar on top, let rows wrap, no sideways scroll.
+
+### Workspaces on phones (under 768px)
+
+Designed: join invite, members, menu, switcher.
+
+- The sidebar becomes a light grey (`--hover`) top bar: menu button, workspace name, mascot (links to `/`).
+- The menu button opens a 304px drawer from the left with the full sidebar (switcher, nav, account row) over a dimmed backdrop. Close on X, backdrop tap, Escape or choosing a page. Lock page scroll while open.
+- Members: role moves under the email, "Invite people" is full width, touch targets at least 44px.
+- Settings, dialogs and other screens: not designed. Stack in one column, dialogs full width with 16px margin, no sideways scroll.
 - Account row (bottom of sidebar): 36px tangerine initials avatar (or Google photo), name and email, each cut off with an ellipsis if long. Click opens a menu above it with "Log out"; close on outside click or Escape.
 - Log out ends the session on the server and goes to Login, no confirmation. "Name your workspace" has no sidebar, so it shows a plain "Log out" link.
 
@@ -161,5 +169,5 @@ Admin or Member. The role belongs to the membership (user + workspace), not the 
 
 - The logo and wordmark in the sidebar link to `/`.
 - `/` finds the last used workspace and redirects to `/w/:slug`; with none, to "Name your workspace". If the last one is no longer yours, pick another you belong to. Use a redirect that replaces history, so Back doesn't loop.
-- While this runs: centred mascot (128x96), 200px tangerine loading bar (same motion as the Google callback), "Opening your workspace". Show it only if the lookup takes over 300ms, to avoid a flash.
-- If the lookup fails, don't send the user to "Name your workspace"; show an error with "Try again".
+- While this runs: centred mascot (128x96), 200px tangerine loading bar (same motion as the Google callback), "Opening your workspace".
+- If the lookup fails, don't send the user to "Name your workspace"; show "Could not reach the server".
