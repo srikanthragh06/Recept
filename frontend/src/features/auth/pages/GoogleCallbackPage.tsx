@@ -4,6 +4,7 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import Logo from "../../../components/Logo";
 import LoginProgress, { type LoginStatus } from "../components/LoginProgress";
 import { finishGoogleLogin } from "../google";
+import { takeInvitePath } from "../invitePath";
 
 // how long "You're logged in" stays up before the home page opens
 const SUCCESS_SCREEN_MS = 1000;
@@ -32,13 +33,13 @@ export default function GoogleCallbackPage() {
         refetchOnReconnect: false,
     });
 
-    // once logged in, show the success screen briefly, then go home
+    // once logged in, show the success screen briefly, then go to the invite or home
     useEffect(() => {
         if (!isLoggedIn) {
             return;
         }
         const homeTimer = setTimeout(() => {
-            navigate("/", { replace: true });
+            navigate(takeInvitePath() ?? "/", { replace: true });
         }, SUCCESS_SCREEN_MS);
         return () => {
             clearTimeout(homeTimer);

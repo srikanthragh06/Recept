@@ -1,9 +1,11 @@
-import { Navigate, Outlet } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 import CenteredMessage from "../components/CenteredMessage";
 import { useAuthMe } from "../features/auth/hooks/useAuthMe";
+import { saveInvitePath } from "../features/auth/invitePath";
 
 export default function RequireAuth() {
     const { data: user, isPending, error } = useAuthMe();
+    const { pathname } = useLocation();
 
     // wait until the backend says who this is
     if (isPending) {
@@ -15,6 +17,10 @@ export default function RequireAuth() {
 
     // nobody is logged in
     if (!user) {
+        // an invite link is opened again after logging in
+        if (pathname.startsWith("/invite/")) {
+            saveInvitePath(pathname);
+        }
         return <Navigate to="/login" replace />;
     }
 
