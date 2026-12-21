@@ -30,6 +30,15 @@ Rewrite only code that the branch added or changed, including uncommitted and un
 5. **Follow the existing code.** Match its naming, comment style, formatting and structure. Read the neighbouring files first.
 6. **Plain code.** Prefer a plain `if` over a clever chain. Do not move code to new files or new functions unless the user asks.
 7. **Fix nothing else.** Report bugs you notice; do not fix them.
+8. **Show the SQL of every Kysely query.** Above each query, write the SQL it runs as a comment, under the flow comment. This comment may span several lines. Use `?` for values that come from variables, and keep fixed values as written. It must match the query exactly; update it when the query changes. Skip migrations. For example:
+
+   ```ts
+   // find the user who owns this session
+   // select users.id, users.email
+   // from sessions
+   // inner join users on users.id = sessions.user_id
+   // where sessions.token_hash = ? and sessions.expires_at > ?
+   ```
 
 ## Finish
 
