@@ -159,7 +159,7 @@ Admin or Member. The role belongs to the membership (user + workspace), not the 
 Designed: join invite, members, menu, switcher.
 
 - The sidebar becomes a light grey (`--hover`) top bar: menu button, workspace name, mascot (links to `/`).
-- The menu button opens a 304px drawer from the left with the full sidebar (switcher, nav, account row) over a dimmed backdrop. Close on X, backdrop tap, Escape or choosing a page. Lock page scroll while open.
+- The menu button opens a 304px drawer from the left with the full sidebar (switcher, nav, account row) over a dimmed backdrop. No close button: it closes on backdrop tap, Escape or choosing a page. Lock page scroll while open.
 - Members: role moves under the email, "Invite people" is full width, touch targets at least 44px.
 - Settings, dialogs and other screens: not designed. Stack in one column, dialogs full width with 16px margin, no sideways scroll.
 - Account row (bottom of sidebar): 36px tangerine initials avatar (or Google photo), name and email, each cut off with an ellipsis if long. Click opens a menu above it with "Log out"; close on outside click or Escape.

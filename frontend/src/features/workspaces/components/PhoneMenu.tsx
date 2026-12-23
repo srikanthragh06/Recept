@@ -1,7 +1,7 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import type { Workspace } from "@recept/shared";
 import { useEffect, useState } from "react";
-import { LuMenu, LuX } from "react-icons/lu";
+import { LuMenu } from "react-icons/lu";
 import { Link, useLocation } from "react-router";
 import SidebarContent from "./SidebarContent";
 
@@ -35,13 +35,6 @@ export default function PhoneMenu({ workspace }: { workspace: Workspace }) {
                     >
                         {/* read out by screen readers only */}
                         <Dialog.Title className="sr-only">Menu</Dialog.Title>
-                        <Dialog.Close
-                            aria-label="Close menu"
-                            className="absolute top-8 right-3.5 flex size-10 items-center justify-center rounded-lg focus-visible:outline-3 focus-visible:outline-focus"
-                        >
-                            <LuX className="size-6" aria-hidden />
-                        </Dialog.Close>
-
                         <SidebarContent workspace={workspace} />
                     </Dialog.Content>
                 </Dialog.Portal>
