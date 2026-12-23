@@ -117,7 +117,7 @@ export default function MembersPage() {
                         onClick={() => {
                             setIsLeaveDialogOpen(true);
                         }}
-                        className="mt-10 text-[15px] font-semibold text-error underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+                        className="mt-10 max-md:min-h-11 text-[15px] font-semibold text-error underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
                     >
                         Leave workspace
                     </button>

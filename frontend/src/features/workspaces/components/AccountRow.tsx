@@ -40,7 +40,7 @@ export default function AccountRow() {
                 <DropdownMenu.Content
                     side="top"
                     sideOffset={16}
-                    className="w-48 rounded-lg border border-border bg-white p-1 font-body text-ink shadow-xl"
+                    className="w-[calc(var(--radix-dropdown-menu-trigger-width)-1rem)] rounded-lg border border-border bg-white p-1 font-body text-ink shadow-xl"
                 >
                     <DropdownMenu.Item
                         onSelect={() => {

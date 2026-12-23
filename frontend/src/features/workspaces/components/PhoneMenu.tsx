@@ -28,7 +28,7 @@ export default function PhoneMenu({ workspace }: { workspace: Workspace }) {
                 </Dialog.Trigger>
 
                 <Dialog.Portal>
-                    <Dialog.Overlay className="fixed inset-0 bg-black/50" />
+                    <Dialog.Overlay className="fixed inset-0 bg-ink/55" />
                     <Dialog.Content
                         aria-describedby={undefined}
                         className="fixed inset-y-0 left-0 flex w-76 max-w-[85vw] flex-col overflow-y-auto bg-hover px-6 pt-8 pb-6 font-body text-ink motion-safe:animate-slide-in"

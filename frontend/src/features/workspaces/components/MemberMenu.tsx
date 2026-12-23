@@ -16,7 +16,7 @@ export default function MemberMenu({ member, onRoleChange, onRemove }: MemberMen
         <DropdownMenu.Root>
             <DropdownMenu.Trigger
                 aria-label={`Actions for ${member.name ?? member.email}`}
-                className="flex size-10 items-center justify-center rounded-lg font-bold focus-visible:outline-3 focus-visible:outline-focus data-[state=open]:bg-hover"
+                className="flex size-10 max-md:size-11 items-center justify-center rounded-lg font-bold focus-visible:outline-3 focus-visible:outline-focus data-[state=open]:bg-hover"
             >
                 ···
             </DropdownMenu.Trigger>

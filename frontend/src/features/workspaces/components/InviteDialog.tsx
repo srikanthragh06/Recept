@@ -57,10 +57,10 @@ export default function InviteDialog({ slug, workspaceName, onClose }: InviteDia
         // Radix closes it on Escape or a click outside
         <Dialog.Root open onOpenChange={onClose}>
             <Dialog.Portal>
-                <Dialog.Overlay className="fixed inset-0 bg-black/50" />
+                <Dialog.Overlay className="fixed inset-0 bg-ink/55" />
                 <Dialog.Content
                     aria-describedby={undefined}
-                    className="fixed top-1/2 left-1/2 max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2.5rem)] max-w-110 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-6 sm:p-8 font-body text-ink"
+                    className="fixed top-1/2 left-1/2 max-h-[calc(100dvh-2.5rem)] w-[calc(100%-2rem)] max-w-110 -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-xl bg-white p-6 sm:p-8 font-body text-ink"
                 >
                     {createdInvite ? (
                         <>

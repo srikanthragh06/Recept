@@ -59,7 +59,7 @@ export default function PendingInvites({ slug }: { slug: string }) {
                                 onClick={() => {
                                     revokeInvite(invite.id);
                                 }}
-                                className="text-[15px] font-semibold underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
+                                className="max-md:min-h-11 text-[15px] font-semibold underline focus-visible:outline-3 focus-visible:outline-offset-3 focus-visible:outline-focus"
                             >
                                 Revoke
                             </button>
